@@ -19,16 +19,13 @@
 <meta name="twitter:title" content="Projects — bbArch">
 <meta name="twitter:description" content="Four decades of bbArch projects across India and abroad — hotels, institutes, embassies, cultural centres, housing and townships, from the Indian Embassy in Muscat to Hotel Park, New Delhi.">
 <meta name="twitter:image" content="https://www.bbarch.com/images/og-image.jpg">
-<meta name="theme-color" content="#0b0b09">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="images/favicons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="images/favicons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=16">
-<script>try{var _s=localStorage.getItem('bb-theme'),_h=new Date(Date.now()+19800000).getUTCHours();if((_s||(_h>=7&&_h<19?'light':'dark'))==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<link rel="stylesheet" href="css/apple.css">
+<script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -114,44 +111,20 @@
 </script>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
+<div class="gnav"><div class="in">
+  <a class="logo" href="index.html" aria-label="bbArch — Babbar &amp; Babbar Architects home"><svg viewBox="528 1538 3000 1000" aria-hidden="true"><g transform="translate(2048 2048)"><path d="M-1020,490 C-744,490 -520,266 -520,-10 C-520,-286 -744,-510 -1020,-510 L-1520,-510 L-1520,-10 C-1520,266 -1296,490 -1020,490 Z M-720,-10 C-720,156 -854,290 -1020,290 C-1186,290 -1320,156 -1320,-10 C-1320,-176 -1186,-310 -1020,-310 C-854,-310 -720,-176 -720,-10 Z"/><path d="M-20,490 C256,490 480,266 480,-10 C480,-286 256,-510 -20,-510 L-520,-510 L-520,-10 C-520,266 -296,490 -20,490 Z M280,-10 C280,156 146,290 -20,290 C-186,290 -320,156 -320,-10 C-320,-176 -186,-310 -20,-310 C146,-310 280,-176 280,-10 Z"/><path d="M980,-510 C704,-510 480,-286 480,-10 C480,266 704,490 980,490 L1480,490 L1480,-10 C1480,-286 1256,-510 980,-510 Z M680,-10 C680,-176 814,-310 980,-310 C1146,-310 1280,-176 1280,-10 C1280,156 1146,290 980,290 C814,290 680,156 680,-10 Z"/></g></svg></a>
+  <nav aria-label="Primary"><a href="about.html">About</a><a href="partners.html" class="opt">Partners</a><a href="projects.html" aria-current="page">Projects</a><a href="landscape/" class="opt">Landscape</a><a href="careers.html" class="opt">Careers</a><a href="contact.html">Contact</a></nav>
+</div></div>
+<div class="subnav"><div class="in">
+  <span class="t">Projects</span>
+  <div class="r"><a href="#selected">Selected</a><a href="#international">International</a><a href="#landscape">Landscape</a><a href="#recent">Recent</a><a class="pill sm" href="contact.html">Discuss a project</a></div>
+</div></div>
 
-<header class="site-header">
-  <a class="brand" href="index.html" aria-label="bbArch — Babbar &amp; Babbar Architects home">
-    <svg class="brand-logo" viewBox="528 1538 3000 1000" role="img" aria-label="bbArch"><g transform="translate(2048 2048)"><path d="M-1020,490 C-744,490 -520,266 -520,-10 C-520,-286 -744,-510 -1020,-510 L-1520,-510 L-1520,-10 C-1520,266 -1296,490 -1020,490 Z M-720,-10 C-720,156 -854,290 -1020,290 C-1186,290 -1320,156 -1320,-10 C-1320,-176 -1186,-310 -1020,-310 C-854,-310 -720,-176 -720,-10 Z"/><path d="M-20,490 C256,490 480,266 480,-10 C480,-286 256,-510 -20,-510 L-520,-510 L-520,-10 C-520,266 -296,490 -20,490 Z M280,-10 C280,156 146,290 -20,290 C-186,290 -320,156 -320,-10 C-320,-176 -186,-310 -20,-310 C146,-310 280,-176 280,-10 Z"/><path d="M980,-510 C704,-510 480,-286 480,-10 C480,266 704,490 980,490 L1480,490 L1480,-10 C1480,-286 1256,-510 980,-510 Z M680,-10 C680,-176 814,-310 980,-310 C1146,-310 1280,-176 1280,-10 C1280,156 1146,290 980,290 C814,290 680,156 680,-10 Z"/></g></svg>
-  </a>
-  <div class="header-tools">
-    <button class="theme-btn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
-    <button class="menu-btn" aria-expanded="false" aria-controls="menu">
-      <span class="menu-label">Menu</span>
-      <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
-    </button>
-  </div>
-</header>
 
-<div class="menu" id="menu">
-  <nav aria-label="Primary">
-    <a href="index.html"><small>01</small>Home</a>
-    <a href="about.html"><small>02</small>About</a>
-    <a href="partners.html"><small>03</small>Partners</a>
-    <a href="projects.html" aria-current="page"><small>04</small>Projects</a>
-    <a href="careers.html"><small>05</small>Careers</a>
-    <a href="contact.html"><small>06</small>Contact</a>
-  </nav>
-  <div class="menu-foot">
-    <span>New Delhi, India</span>
-    <a href="mailto:info@bbarch.net">info@bbarch.net</a>
-    <a href="tel:+911144707378">+91 11 4470 7378</a>
-  </div>
-</div>
 
 <main>
 <section class="phero">
-  <div class="phero__bg" aria-hidden="true">
-    <picture><source srcset="images/details/detail-facade.webp" type="image/webp"><img src="images/details/detail-facade.jpg" alt="" loading="eager"></picture>
-  </div>
-  <div class="wrap">
+    <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Projects</span>
     </nav>
@@ -320,7 +293,7 @@
 <section class="section-pad">
   <div class="wrap">
     <p class="eyebrow" data-reveal>Gallery</p>
-    <h2 class="display" data-reveal style="font-size:clamp(2.2rem,5.5vw,4.4rem);margin:20px 0 50px">In <span class="it">built</span> form</h2>
+    <h2 class="display" data-reveal style="margin:20px 0 50px">In <span class="it">built</span> form</h2>
     <div class="gallery">
       <figure class="gcard" data-reveal>
         <picture><source srcset="images/gallery/g07_0.webp" type="image/webp"><img src="images/gallery/g07_0.jpg" width="546" height="380" alt="Hotels &amp; Hospitality" loading="lazy" data-fallback="Hotels &amp; Hospitality"></picture>
@@ -755,31 +728,18 @@
 </main>
 
 <!-- FOOTER -->
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div>
-        <svg class="footer-logo" viewBox="528 1538 3000 1000" role="img" aria-label="bbArch"><g transform="translate(2048 2048)"><path d="M-1020,490 C-744,490 -520,266 -520,-10 C-520,-286 -744,-510 -1020,-510 L-1520,-510 L-1520,-10 C-1520,266 -1296,490 -1020,490 Z M-720,-10 C-720,156 -854,290 -1020,290 C-1186,290 -1320,156 -1320,-10 C-1320,-176 -1186,-310 -1020,-310 C-854,-310 -720,-176 -720,-10 Z"/><path d="M-20,490 C256,490 480,266 480,-10 C480,-286 256,-510 -20,-510 L-520,-510 L-520,-10 C-520,266 -296,490 -20,490 Z M280,-10 C280,156 146,290 -20,290 C-186,290 -320,156 -320,-10 C-320,-176 -186,-310 -20,-310 C146,-310 280,-176 280,-10 Z"/><path d="M980,-510 C704,-510 480,-286 480,-10 C480,266 704,490 980,490 L1480,490 L1480,-10 C1480,-286 1256,-510 980,-510 Z M680,-10 C680,-176 814,-310 980,-310 C1146,-310 1280,-176 1280,-10 C1280,156 1146,290 980,290 C814,290 680,156 680,-10 Z"/></g></svg>
-        <p class="footer-tag">Babbar &amp; Babbar Architects — Architects, City Planners, Interior Designers &amp; Landscape Architects. New Delhi, India.</p>
-      </div>
-      <div class="footer-col">
-        <h5>Navigate</h5>
-        <a href="about.html">About</a><a href="partners.html">Partners</a><a href="projects.html">Projects</a><a href="careers.html">Careers</a><a href="contact.html">Contact</a>
-      </div>
-      <div class="footer-col">
-        <h5>Connect</h5>
-        <a href="mailto:info@bbarch.net">info@bbarch.net</a><a href="tel:+911144707378">+91 11 4470 7378</a><a href="https://www.facebook.com/bbarch.in" target="_blank" rel="noopener">Facebook</a><a href="https://www.linkedin.com/in/bbarch" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/ar_ameet" target="_blank" rel="noopener">X</a>
-      </div>
-    </div>
-    <div class="footer-word" aria-hidden="true">bbArch</div>
-    <div class="footer-bottom">
-      <span>© <span data-year>2026</span> bbArch · ISO 9001:2008 Company</span>
-      <span>Website by bbArch Media Labs</span>
-    </div>
+<footer class="site-foot"><div class="in">
+  <p class="note">Babbar &amp; Babbar Architects is an ISO 9001:2008 certified practice of architects, city planners, interior designers and landscape architects based in New Delhi, India.</p>
+  <div class="cols">
+    <div><h5>Practice</h5><a href="about.html">About</a><a href="partners.html">Partners</a><a href="careers.html">Careers</a></div>
+    <div><h5>Work</h5><a href="projects.html">All projects</a><a href="projects.html#international">International</a><a href="landscape/">bbArch Landscape</a></div>
+    <div><h5>Contact</h5><a href="mailto:info@bbarch.net">info@bbarch.net</a><a href="tel:+911144707378">+91 11 4470 7378</a><a href="contact.html">Write to us</a></div>
+    <div><h5>Elsewhere</h5><a href="https://www.linkedin.com/in/bbarch" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/bbarch.in" target="_blank" rel="noopener">Facebook</a><a href="https://delhiculture.com" target="_blank" rel="noopener">delhiculture.com</a><a href="https://www.ameetbabbar.com" target="_blank" rel="noopener">ameetbabbar.com</a></div>
   </div>
-</footer>
+  <div class="legal"><span>Copyright © <span data-year>2026</span> bbArch. All rights reserved.</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="access.html">Accessibility</a></span></div>
+</div></footer>
 
-<script src="js/main.js?v=9"></script>
+<script src="js/apple.js"></script>
 <!-- Project-list hover image previews -->
 <script>
 (function(){
