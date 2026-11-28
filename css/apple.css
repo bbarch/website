@@ -43,6 +43,7 @@ strong{font-weight:600}
 .subnav .r{display:flex;align-items:center;gap:24px;font-size:12px;letter-spacing:-.12px;flex:none}
 .subnav .r a:not(.pill){color:var(--muted-80)}
 .subnav .r a:not(.pill):hover{color:var(--primary)}
+.subnav .pill .ps{display:none}
 
 /* ---------- Buttons ---------- */
 .pill,.btn{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--primary);border:1px solid var(--primary);
@@ -331,8 +332,14 @@ body.introjs .intro__center{animation:introIn 1.4s ease both}
   .stat .n,.tile .stat .n{font-size:40px}
   .pcard{padding:24px} .pcard__img{width:84px;height:84px}
   .err .display{font-size:84px}
+  /* phones: full title + short button */
   .subnav .t{font-size:17px}
+  .subnav .in{gap:16px}
+  .subnav .pill .pl{display:none}
+  .subnav .pill .ps{display:inline}
 }
+@media (max-width:389px){ .subnav .t{font-size:15px;letter-spacing:-.2px} .subnav .in{gap:12px} }
+@media (max-width:340px){ .subnav .t{font-size:14px} .subnav .in{gap:10px;padding:0 16px} .subnav .pill.sm{padding:4px 10px} }
 @media (prefers-reduced-motion:reduce){
   .intro{display:none}
   .js [data-reveal]{opacity:1;transform:none;transition:none}
