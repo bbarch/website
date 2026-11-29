@@ -184,14 +184,18 @@ section[style*="char-2"] .award,section[style*="char-2"] .awards{border-color:#d
 .proj-preview img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
 .proj-preview__cap{font-size:12px;color:var(--muted-80);padding:8px 4px 2px}
 
-/* show the whole photograph when the hero is a full elevation */
-.prj-hero--whole .prj-hero__bg img{height:auto;max-height:92vh;object-position:50% 40%}
+/* contained photographs: kept at content width so web-resolution images stay sharp */
+.prj-hero--whole .prj-hero__bg{width:100%;max-width:1024px;margin:0 auto;padding:0 22px}
+.prj-hero--whole .prj-hero__bg img{height:auto;max-height:none;border-radius:18px}
+.band--contained{background:none;max-width:1024px;margin:0 auto;padding:0 22px 72px}
+.band--contained img{height:auto;max-height:none;border-radius:18px}
+.band--contained .band__cap{background:none;padding:12px 4px 0;text-align:left}
 
 /* ---------- Project detail: image pair ---------- */
 .pair__lead{font-size:21px;line-height:1.38;letter-spacing:.2px;color:var(--muted-80);max-width:34ch;margin-top:14px}
 .pair{display:grid;grid-template-columns:5fr 7fr;gap:20px;margin-top:44px;align-items:start}
 .pair figure{border-radius:18px;overflow:hidden}
-.pair img{width:100%;height:min(66vh,640px);object-fit:cover;border-radius:18px}
+.pair img{width:100%;height:min(56vh,460px);object-fit:cover;border-radius:18px}
 .pair figcaption{font-size:14px;letter-spacing:-.224px;color:var(--muted-48);padding:12px 4px 0}
 @media (max-width:833px){ .pair{grid-template-columns:1fr} .pair img{height:auto} }
 
