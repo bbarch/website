@@ -263,18 +263,14 @@ section[style*="char-2"] .award,section[style*="char-2"] .awards{border-color:#d
 .tile.parch{background:var(--parchment)}
 .tile.dark{background:var(--tile-1)}
 .tile.dark2{background:var(--tile-2)}
-.photo{margin:48px auto 0;max-width:1100px}
-.photo img{width:100%;height:auto}
-.photo.bleed{max-width:none;margin-left:-22px;margin-right:-22px}
-.photo.bleed img{width:100%;max-height:720px;object-fit:cover;object-position:50% 30%}
-.photo.rest{padding-bottom:80px}
-.photo.rest img{box-shadow:var(--shadow)}
+.photo{margin:44px auto 0;max-width:980px;padding-bottom:80px}
+.photo img{width:100%;height:auto;border-radius:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;background:var(--canvas)}
-.grid2 .tile{padding:56px 22px 0;min-height:580px;display:flex;flex-direction:column}
+.grid2 .tile{padding:56px 28px 28px;min-height:580px;display:flex;flex-direction:column;border-radius:18px}
 .grid2 .lead{font-size:21px;line-height:1.19}
 .grid2 .ctas{margin-top:18px}
-.grid2 .photo{margin-top:auto;padding-top:36px;width:100%}
-.grid2 .photo img{width:100%;height:330px;object-fit:cover}
+.grid2 .photo{margin-top:auto;padding:32px 0 0;width:100%}
+.grid2 .photo img{width:100%;height:300px;object-fit:cover}
 .tile .stats{max-width:980px;margin:56px auto 0;padding-bottom:80px}
 .tile .stat .n{font-size:56px}
 .cards{max-width:1100px;margin:48px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-bottom:80px;text-align:left}
@@ -339,7 +335,7 @@ body.introjs .intro__center{animation:introIn 1.4s ease both}
 @media (max-width:640px){
   .display,.h-hero{font-size:34px} h2.display,.h-tile{font-size:30px} .cta .display{font-size:34px}
   .lead,.statement,.prj-hero__loc{font-size:21px}
-  .section-pad{padding:56px 0} .tile{padding-top:56px} .cards{grid-template-columns:1fr}
+  .section-pad{padding:56px 0} .tile{padding-top:56px} .photo{padding-bottom:56px} .grid2 .tile{padding:44px 18px 18px} .cards{grid-template-columns:1fr}
   .pcat__list,.pcat > .pcat__list:first-child{columns:1}
   .gallery{grid-template-columns:1fr;grid-auto-rows:240px}
   .gcard--wide,.gcard--feature{grid-column:auto} .gcard--tall,.gcard--feature{grid-row:span 1}
