@@ -510,7 +510,7 @@ for (const [x1, x2, y1, y2] of [[107362, 107592, -25527, -23007], [109162, 10939
   box(x1, x2, y1, y2, CEIL, Math.max(under(x1), under(x2)) - .005, wallFace, { g: G.roof });
 // parapets: full 230 at the north and south gables, outer 115 at east and west (gutter on the inner half)
 box(105562, 114392, -23007, -22777, CEIL, PAR, wallFace, { g: G.roof });
-box(105562, 110962, -33157, -32927, CEIL, PAR, wallFace, { g: G.roof });
+box(105562, 111192, -33157, -32927, CEIL, PAR, wallFace, { g: G.roof }); // runs over the living / porch party wall so the south parapet has no slot
 box(111192, 114392, -33157, -32927, CEIL - .3, PAR, wallFace, { g: G.roof });          // porch front beam + parapet, brick-tile clad
 box(114162, 114392, -32927, -29557, CEIL - .3, CEIL, wallFace, { g: G.roof });          // porch side beam
 box(105562, 105677, -32927, -23007, CEIL, PAR, M.brick, { g: G.roof });
