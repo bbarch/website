@@ -130,7 +130,7 @@ body.walk.touch #info{left:auto;right:14px;width:min(300px,calc(100vw - 170px))}
     <li>Double-click (or double-tap) any floor to walk straight there. Click the small site plan to jump to a spot.</li>
     <li><b>Layers</b> lifts the roof, hides furniture and landscape, and moves the sun through the day.</li>
   </ul>
-  <p style="margin:10px 0 0;font-size:13px;color:var(--mute)">Model built from drawing 01/02 and the specification for approval, Rev 1 (24 Oct 2026). Furniture and landscape are indicative.</p>
+  <p style="margin:10px 0 0;font-size:13px;color:var(--mute)">Model built from drawings 01/02; room details follow the contractor's work order specification (December 2026). Furniture and landscape are indicative.</p>
 </div>
 <div id="load">Loading the 3D model…</div>
 
@@ -401,7 +401,6 @@ box(105562, 111192, -33157, -29557, 0, FFL, slabMat(M.vit), { floor: true });
 box(111193, 113862, -32627, -29557, 0, FFL, slabMat(M.porch), { floor: true });
 box(111193, 114162, -32927, -32627, 0, .30, M.kota, { floor: true }); box(113862, 114162, -32627, -29557, 0, .30, M.kota, { floor: true });
 box(111193, 114392, -33157, -32927, 0, .15, M.kota, { floor: true }); box(114162, 114392, -32927, -29557, 0, .15, M.kota, { floor: true });
-plane(105792, 109662, -28727, -25757, FFL + .003, M.lam);
 plane(107592, 109162, -25527, -23007, FFL + .003, M.t300); plane(109392, 110962, -25527, -23007, FFL + .003, M.t300);
 
 // ---------------------------------------------------------------- walls (as drawn)
@@ -485,7 +484,6 @@ function wet(r, mat, gaps) {
 }
 wet(ROOMS.t1, M.wallT, { N: [[108077, 108677, 1.8]], S: [[108412, 109162, 0]] });
 wet(ROOMS.t2, M.wallT, { N: [[109877, 110477, 1.8]], E: [[-25527, -24777, 0]] });
-wet(ROOMS.kit, M.kitT, { W: [[-28943, -28143, 0]], S: [[111751, 113551, 1.05]] });
 
 // ---------------------------------------------------------------- roof: insulated sheet on MS purlins, concealed behind parapets
 // Twin pitch at 1:10, ridge north-south on the centre line; box gutters behind the east and west parapets.
@@ -528,18 +526,13 @@ for (const f of [[114392, 115597, -22777, -22652], [115472, 115597, -29682, -226
   box(...f, 3.30, 3.70, M.extPaint, { g: G.roof });
 // rainwater: outlets through the north parapet, 110 mm downpipes on the rear wall
 for (const x of [105830, 114130]) { cyl(x, -22712, .055, 0, CEIL + .05, M.pipe, G.roof, 14); box(x - 60, x + 60, -22777, -22650, CEIL, CEIL + .1, M.pipe, { g: G.roof }); }
-// 1000 litre tank on an MS stand in the rear service yard (it cannot sit on the sheet roof)
-{ const cx = 114300, cy = -21200;
-  for (const [dx, dy] of [[-500, -500], [450, -500], [-500, 450], [450, 450]]) box(cx + dx, cx + dx + 50, cy + dy, cy + dy + 50, 0, 3.0, M.gate, { col: true });
-  for (const h of [1.0, 2.0]) { box(cx - 500, cx + 500, cy - 500, cy - 470, h, h + .04, M.gate); box(cx - 500, cx + 500, cy + 470, cy + 500, h, h + .04, M.gate); }
-  box(cx - 520, cx + 520, cy - 520, cy + 520, 2.95, 3.0, M.gate); cyl(cx, cy, .55, 3.0, 4.25, M.black, G.base, 28); }
-
 // ---------------------------------------------------------------- kitchen counter (in scope), sink
 const KC = FFL + .85;
 for (const [x1, x2, y1, y2] of [[111192, 114162, -27657, -27057], [113562, 114162, -29327, -27657]]) {
   box(x1, x2, y1, y2, KC - .06, KC - .018, M.kota, { g: G.base });
   colOnly(x1, x2, y1, y2, FFL, KC, G.base);
 }
+box(111192, 114162, -27063, -27057, KC, KC + .61, M.kitT, { cast: false }); box(114156, 114162, -29327, -27063, KC, KC + .61, M.kitT, { cast: false }); // ceramic tiles 2 ft above counter
 box(111192, 114162, -27677, -27057, KC - .018, KC, M.granite); box(113542, 114162, -29327, -27677, KC - .018, KC, M.granite);
 box(111192, 114156, -27083, -27063, KC, KC + .1, M.granite); box(114136, 114156, -29327, -27083, KC, KC + .1, M.granite);
 for (const x of [111192, 112100, 113000]) box(x, x + 75, -27657, -27063, FFL, KC - .06, M.plaster);
@@ -555,8 +548,6 @@ for (const dx of [0, 1800]) {
   rbox(x0 + 6, x0 + 430, -25350, -24800, FFL + .70, FFL + .84, M.ceramic, .05, G.base, true);  // 55 cm basin
   cyl(x0 + 70, -25075, .016, FFL + .84, FFL + 1.0, M.steel, G.base, 12);
   box(x0 + 8, x0 + 16, -25375, -24775, FFL + 1.05, FFL + 1.80, M.mirror);
-  box(x0, x0 + 1000, -23911, -23903, FFL, FFL + 2.0, M.glass, { cast: false, col: true });     // fixed shower glass
-  box(x0 + 990, x0 + 1010, -23915, -23899, FFL, FFL + 2.0, M.steel);
   cyl(x0 + 785, -23200, .1, FFL + 2.14, FFL + 2.16, M.steel, G.base, 24); box(x0 + 775, x0 + 795, -23200, -23013, FFL + 2.16, FFL + 2.19, M.steel);
   cyl(x0 + 785, -23450, .06, FFL + .006, FFL + .008, M.steel, G.base, 4);
   cyl(x0 + 1570 - 190, -24350, .17, FFL + 1.75, FFL + 2.2, M.white, G.base, 24);                // water heater
@@ -687,18 +678,21 @@ const nowH = today.getHours() + today.getMinutes() / 60; sunIn.value = nowH > 7 
 sunIn.addEventListener('input', () => setSun(+sunIn.value));
 
 // ---------------------------------------------------------------- room information (from the specification)
-const FIN = ['Walls', 'Plaster, putty, emulsion paint'], CL = ['Ceiling', 'Underside of the insulated roof panel, white liner, sloping from about 3.05 m at the sides to 3.6 m at the centre; MS purlins exposed and painted'], VT = ['Floor', 'Vitrified tiles 600 × 600, 100 mm tile skirting'];
-const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', 'Non-skid ceramic tiles 300 × 300, sloped to floor traps'], ['Walls', 'Glazed tiles to 2.13 m (7\'-0"), epoxy grout; emulsion above'], ['WC', 'Duravit D-Code wall-hung, soft-close seat, concealed cistern with dual-flush plate'], ['Basin', 'Duravit D-Code 55 cm wall-hung, 600 × 750 mm bevelled mirror'], ['Shower', '8 mm toughened glass panel about 1.0 × 2.0 m; 200 mm overhead shower; Jaquar Florentine Prime / Continental Prime fittings'], ['Other', '15–25 litre water heater; V1 ventilator 0.60 × 0.60 m; D5 door 0.75 × 2.40 m on WPC frame']] };
+const FIN = ['Walls', 'Plaster and distemper'], CL = ['Ceiling', 'Underside of the insulated roof sheet, sloping from about 3.05 m at the sides to 3.6 m at the centre; MS purlins exposed and painted'], VT = ['Floor', 'Tiles, basic rate Rs 35 per sq ft, to be approved by the client / architect or supplied by the client'];
+const EL = ['Electrical', 'Two wall light points and one fan point; 6A socket points'];
+const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Tiles to 7 ft (2.13 m); distemper above'], ['Fittings', 'Indian-make English WC with seat, wash basin, two taps and one shower, to be approved by the client / architect'], ['Electrical', '16A point for a geyser, light and fan points'], ['Other', 'Ventilator 0.60 × 0.60 m; flush door 0.75 × 2.40 m, painted, on GI frame']] };
+const OPEN_SPEC = 'GI sheet frames, powder coated to an approved shade, 5 mm float glass';
+const DOOR_SPEC = '25 / 32 mm flush doors, painted and finished, on GI frames';
 const INFO = {
-  living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 west 3.07 × 2.40 m and FD3 south 3.37 × 2.40 m: aluminium 3-track sliding, 8 mm toughened glass, mesh. D1 main door 1.00 × 2.40 m'], ['Services', 'Two ceiling fans, AC point, TV point']] },
-  lobby: { t: 'Lobby', s: 'Links living, bedrooms and kitchen', rows: [VT, FIN, CL, ['Doors', 'D2 to each bedroom 0.90 × 2.40 m; D3 to kitchen 0.80 × 2.40 m; 30–32 mm flush doors, laminate both faces']] },
-  bed1: { t: 'Bedroom 1', s: '3.87 × 2.97 m', rows: [['Floor', 'Laminate wooden flooring 8 mm AC4 over vitrified tiles, laminate skirting'], FIN, CL, ['Openings', 'FD1 west 2.07 × 2.40 m sliding french door under canopy; D2 0.90 × 2.40 m'], ['Off this room', 'Store and attached toilet'], ['Services', 'Ceiling fan, AC point']] },
-  bed2: { t: 'Bedroom 2', s: '2.97 × 3.82 m', rows: [VT, FIN, CL, ['Openings', 'FD4 north 1.40 × 2.40 m sliding french door; D2 0.90 × 2.40 m'], ['Off this room', 'Attached toilet'], ['Services', 'Ceiling fan, AC point']] },
-  kit: { t: 'Kitchen', s: '2.97 × 2.27 m', rows: [['Floor', 'Vitrified tiles 600 × 600'], ['Walls', 'Glazed tiles to 2.13 m on all walls, emulsion above'], ['Counter', 'L-shaped, 600 deep at 850 mm, about 4.6 m run; 18 mm polished black granite on concrete / Kota base with brick supports'], ['Sink', 'Stainless steel single bowl with drainboard, Jaquar single-lever mixer'], ['Window', 'W1 1.80 × 1.35 m aluminium sliding, sill at 1.05 m'], ['Not included', 'Modular cabinets, chimney and hob']] },
+  living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 west 3.07 × 2.40 m and FD3 south 3.37 × 2.40 m: ' + OPEN_SPEC + '. Main door D1 1.00 × 2.40 m'], EL] },
+  lobby: { t: 'Lobby', s: 'Links living, bedrooms and kitchen', rows: [VT, FIN, CL, ['Doors', 'D2 to each bedroom 0.90 × 2.40 m; D3 to kitchen 0.80 × 2.40 m; ' + DOOR_SPEC]] },
+  bed1: { t: 'Bedroom 1', s: '3.87 × 2.97 m', rows: [VT, FIN, CL, ['Openings', 'FD1 west 2.07 × 2.40 m french door under canopy, ' + OPEN_SPEC + '; D2 0.90 × 2.40 m'], ['Off this room', 'Store and attached toilet'], EL] },
+  bed2: { t: 'Bedroom 2', s: '2.97 × 3.82 m', rows: [VT, FIN, CL, ['Openings', 'FD4 north 1.40 × 2.40 m french door, ' + OPEN_SPEC + '; D2 0.90 × 2.40 m'], ['Off this room', 'Attached toilet'], EL] },
+  kit: { t: 'Kitchen', s: '2.97 × 2.27 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Ceramic tiles 2 ft high above the counter; distemper elsewhere'], ['Counter', 'L-shaped kitchen counter with sink'], ['Window', 'W1 1.80 × 1.35 m, ' + OPEN_SPEC + ', sill at 1.05 m'], ['Electrical', 'Two 6A points and one 16A point, light and fan points'], ['Not included', 'Modular cabinets, chimney and hob']] },
   t1: TOI, t2: TOI,
-  store: { t: 'Store', s: '1.57 × 2.52 m', rows: [VT, FIN, CL, ['Door', 'D4 0.75 × 2.40 m, off bedroom 1']] },
-  porch: { t: 'Entrance porch', s: '3.20 × 3.60 m', rows: [['Floor', 'Matt anti-skid vitrified tiles 600 × 600 (Kota stone is the option in 14c)'], ['Walls', 'Exposed brick'], ['Ceiling', 'Underside of the insulated roof panel, white liner; brick-tile clad beams on the open sides'], ['Steps', 'Kota stone treads and risers, three steps of 150 mm'], ['Entrance', 'D1 1.00 × 2.40 m, 35 mm BWP flush door, laminate both faces, mortise lock, viewer']] },
-  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies 109.7 m² · sheet roof', rows: [['Facade', 'Wire-cut facing brick, fair-faced, recessed pointing; exposed RCC clad in 20 mm brick tiles; acid wash and siloxane sealer'], ['Levels', 'Plot filled to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge; heads at 2.40 m'], ['Roof', 'Insulated (PUF) metal roofing panel on MS purlins, as quoted: twin pitch at about 1:10 (6°), ridge north-south. Concealed behind a 700 mm brick parapet with coping; the ridge stays below the parapet top so the sheet is not seen from the ground'], ['Rainwater', 'Box gutters behind the east and west parapets, outlets through the north parapet, 110 mm downpipes on the rear wall'], ['Canopies', 'Same panel at a slight fall, hidden behind a 400 mm white fascia'], ['Water tank', '1000 litre tank on an MS stand in the rear service yard'], ['Boundary', 'Brick wall 1.65 m above road with 230 mm piers, plastered and painted; MS gate about 2.7 × 1.8 m'], ['Driveway', '80 mm interlocking concrete pavers, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
+  store: { t: 'Store', s: '1.57 × 2.52 m', rows: [VT, FIN, CL, ['Door', 'D4 0.75 × 2.40 m, off bedroom 1; ' + DOOR_SPEC]] },
+  porch: { t: 'Entrance porch', s: '3.20 × 3.60 m', rows: [['Floor', 'Tiles, to be approved by the client / architect or supplied by the client'], ['Ceiling', 'Underside of the insulated roof sheet'], ['Steps', 'Three steps of 150 mm up to floor level'], ['Entrance', 'D1 1.00 × 2.40 m, ' + DOOR_SPEC]] },
+  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies 109.7 m² · sheet roof', rows: [['Structure', 'RCC frame: 230 × 230 mm columns and plinth beams, or as specified by the structural engineer'], ['Walls', '230 mm brick outside walls, Snowcem or equivalent finish; 115 mm brick walls inside'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', '0.5 mm insulated roofing sheet on MS purlins, twin pitch at about 1:10, concealed behind the brick parapet so it is not seen from the ground'], ['Rainwater', 'Box gutters behind the east and west parapets, outlets through the north parapet, downpipes on the rear wall'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', 'Brick wall 1.65 m above road with 230 × 230 mm piers at 3 m; MS gate about 8 × 6 ft'], ['Driveway', 'Paver blocks on 50 mm sand bed, gate to entrance, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
 };
 const info = document.getElementById('info'), infoBody = document.getElementById('infoBody');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
