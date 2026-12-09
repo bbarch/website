@@ -263,6 +263,8 @@ const M = {
   beige: std({ map: noiseTex(1.5, '#d8c6a5', 9), roughness: .9 }),      // outside walls
   band: std({ map: noiseTex(1.5, '#a5875f', 9), roughness: .85 }),      // lintel band, darker shade
   groove: std({ color: '#5e4c36', roughness: .95 }),
+  tread: std({ map: noiseTex(1.2, '#8e918e', 6), roughness: .55 }),   // Kota stone treads, one even grey
+  riser: std({ map: noiseTex(1.2, '#f1efea', 5), roughness: .8 }),
   plinth: std({ map: noiseTex(1.5, '#8f8b84', 12), roughness: .95 }),
   vit: std({ map: grid(1.2, 1.2, 2, 2, '#dcd6cc', '#bcb4a8', { veins: 14, vary: .02 }), roughness: .3 }),
   lam: std({ map: planks(1.2, 1.14, 6, '#b48857'), roughness: .55 }),
@@ -415,12 +417,13 @@ function wallFace(fi, b) {
 }
 
 // ---------------------------------------------------------------- plinth, floors, steps
+const stepM = [M.riser, M.riser, M.tread, M.riser, M.riser, M.riser]; // face order +x, -x, top, bottom, -y, +y
 const slabMat = top => [M.plinth, M.plinth, top, M.plinth, M.plinth, M.plinth];
 box(105562, 114392, -29557, -22777, 0, FFL, slabMat(M.vit), { floor: true });
 box(105562, 111192, -33157, -29557, 0, FFL, slabMat(M.vit), { floor: true });
-box(111193, 113862, -32627, -29557, 0, FFL, slabMat(M.porch), { floor: true });
-box(111193, 114162, -32927, -32627, 0, .30, M.kota, { floor: true }); box(113862, 114162, -32627, -29557, 0, .30, M.kota, { floor: true });
-box(111193, 114392, -33157, -32927, 0, .15, M.kota, { floor: true }); box(114162, 114392, -32927, -29557, 0, .15, M.kota, { floor: true });
+box(111193, 113862, -32627, -29557, 0, FFL, [M.riser, M.riser, M.porch, M.riser, M.riser, M.riser], { floor: true });
+box(111193, 114162, -32927, -32627, 0, .30, stepM, { floor: true }); box(113862, 114162, -32627, -29557, 0, .30, stepM, { floor: true });
+box(111193, 114392, -33157, -32927, 0, .15, stepM, { floor: true }); box(114162, 114392, -32927, -29557, 0, .15, stepM, { floor: true });
 plane(107592, 109162, -25527, -23007, FFL + .003, M.t300); plane(109392, 110962, -25527, -23007, FFL + .003, M.t300);
 
 // ---------------------------------------------------------------- walls (as drawn)
@@ -517,12 +520,12 @@ function lintelBand(r, g = G.base) {
 }
 // steps down to the garden from the french doors (elevations a and b), kept within the canopy fins:
 // a 311 mm landing at floor level outside the doors, then two 250 mm treads, the bottom riser flush with the fins' outer face
-box(105792, 110962, -33468, -33157, 0, FFL, M.kota, { floor: true });   // south: landing
-box(105792, 110962, -33718, -33468, 0, .30, M.kota, { floor: true });
-box(105792, 110962, -33968, -33718, 0, .15, M.kota, { floor: true });
-box(105251, 105562, -32933, -25751, 0, FFL, M.kota, { floor: true });   // west: landing
-box(105001, 105251, -32933, -25751, 0, .30, M.kota, { floor: true });
-box(104751, 105001, -32933, -25751, 0, .15, M.kota, { floor: true });
+box(105792, 110962, -33468, -33157, 0, FFL, stepM, { floor: true });   // south: landing
+box(105792, 110962, -33718, -33468, 0, .30, stepM, { floor: true });
+box(105792, 110962, -33968, -33718, 0, .15, stepM, { floor: true });
+box(105251, 105562, -32933, -25751, 0, FFL, stepM, { floor: true });   // west: landing
+box(105001, 105251, -32933, -25751, 0, .30, stepM, { floor: true });
+box(104751, 105001, -32933, -25751, 0, .15, stepM, { floor: true });
 // plinth face where the living / porch wall meets the porch steps
 box(110962, 111193, -33157, -32627, 0, FFL, M.plinth, { col: true });
 
@@ -784,7 +787,7 @@ const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor'
 const OPEN_SPEC = 'powder-coated aluminium 3-track sliding window (Jindal / Hindalco, 1.2 mm wall), 5 mm clear glass and an SS mosquito-mesh shutter; granite sill';
 const FD_SPEC = 'powder-coated aluminium 3-track sliding door (Jindal / Hindalco, 1.2 mm wall): two 6 mm toughened glass shutters and an SS mosquito-mesh shutter';
 const DOOR_SPEC = '30–32 mm BWR solid-core flush door, 1 mm laminate both faces, hardwood lipping, on a WPC frame; SS hinges and mortise lock';
-const STEPS = 'Brick steps with 30 mm Kota stone treads and risers, three risers of 150 mm, under the canopy';
+const STEPS = 'Brick steps, three risers of 150 mm: 30 mm grey Kota stone treads with nosing, risers finished white, under the canopy';
 const INFO = {
   living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 north 3.07 × 2.40 m and FD3 west 3.37 × 2.40 m: ' + FD_SPEC], ['Main door', 'D1 1.00 × 2.40 m: 35 mm BWP flush door with laminate on a hardwood (Meranti / Sal) frame; mortise lock with cylinder, door viewer'], ['Steps', STEPS + ', from FD3 (west) and FD2 (north)'], EL, ['AC', 'AC power point with isolator and drain sleeve']] },
   lobby: { t: 'Lobby', s: 'Links living, bedrooms and kitchen', rows: [VT, FIN, CL, ['Doors', 'D2 to each bedroom 0.90 × 2.40 m; D3 to kitchen 0.80 × 2.40 m; ' + DOOR_SPEC]] },
@@ -793,7 +796,7 @@ const INFO = {
   kit: { t: 'Kitchen', s: '2.97 × 2.27 m', rows: [VT, ['Walls', '300 × 600 mm glazed ceramic tiles on all walls to 2.13 m, including behind the counter; emulsion above'], CL, ['Counter', 'L-shaped, 600 mm deep at 850 mm: RCC or Kota base on brick supports, 18 mm polished black granite top with front nosing and 100 mm upstand'], ['Sink', 'Stainless steel single bowl with drainboard; wall-mounted single-lever sink mixer'], ['Window', 'W1 1.80 × 1.35 m, sill 1.05 m, ' + OPEN_SPEC], ['Electrical', '6A and 16A points, light point and exhaust fan'], ['Not included', 'Modular cabinets, chimney and hob']] },
   t1: TOI, t2: TOI,
   store: { t: 'Store', s: '1.57 × 2.52 m', rows: [VT, FIN, CL, ['Door', 'D4 0.75 × 2.40 m, off bedroom 1; ' + DOOR_SPEC]] },
-  porch: { t: 'Entrance porch', s: '3.20 × 3.60 m', rows: [['Floor', '600 × 600 mm matt anti-skid outdoor vitrified tiles'], ['Ceiling', 'RCC porch slab, plastered and painted, with a 125 mm RCC fascia round the open sides'], ['Steps', 'Brick steps with 30 mm Kota stone treads and risers, three risers of 150 mm'], ['Entrance', 'D1 1.00 × 2.40 m main door, 35 mm BWP flush door on a hardwood frame']] },
+  porch: { t: 'Entrance porch', s: '3.20 × 3.60 m', rows: [['Floor', '600 × 600 mm matt anti-skid outdoor vitrified tiles'], ['Ceiling', 'RCC porch slab, plastered and painted, with a 125 mm RCC fascia round the open sides'], ['Steps', 'Brick steps, three risers of 150 mm: 30 mm grey Kota stone treads with nosing, risers finished white'], ['Entrance', 'D1 1.00 × 2.40 m main door, 35 mm BWP flush door on a hardwood frame']] },
   site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies about 110 m² · flat RCC roof', rows: [['Structure', 'RCC frame in M20: isolated footings, tie and plinth beams, columns and roof beams; Fe500D TMT bars; as per the structural design'], ['Walls', '230 mm brick in CM 1:6; outside, 18–20 mm plaster in two coats with waterproofing compound, primer and two coats of exterior emulsion (Asian Ace / Berger Walmasta)'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m'], ['Roof', '150 mm RCC slab over the house, porch and canopies; brickbat coba laid to falls (average 100 mm) with a 20 mm finishing coat; 500 mm brick parapet with PCC coping; 125 mm RCC fascia about 1.3 m deep round the canopies and porch'], ['Rainwater', 'Six khurras with gratings, 110 mm uPVC downpipes'], ['Water', '1000 litre triple-layer tank, white, on the roof slab over the toilets; supply line from the society connection'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', '115 mm brick wall 1.65 m above road with 230 mm piers at 3 m, on a brick retaining wall from natural ground; plastered and Snowcem painted both faces, with coping'], ['Gate', 'MS gate about 2.7 × 1.8 m with pillars, primer and two coats of enamel'], ['Nameplate', 'Corten steel plate 450 × 450 mm on the road face beside the gate, SURI and A7/11 laser-cut through, 30 mm off the wall with a warm LED panel behind (proposed; not in the tender BOQ)'], ['Driveway', '80 mm interlocking pavers (M35) on 50 mm sand over 150 mm GSB, precast kerb edging, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
 };
 const info = document.getElementById('info'), infoBody = document.getElementById('infoBody');
