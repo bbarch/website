@@ -315,6 +315,8 @@ const M = {
   purlin: std({ color: '#5b5f63', metalness: .5, roughness: .5 }),
   gutter: std({ color: '#9ea4a8', metalness: .6, roughness: .4 }),
   pipe: std({ color: '#7d8287', roughness: .6 }),
+  tread: std({ map: noiseTex(1.2, '#8e918e', 6), roughness: .55 }),   // Kota stone treads, one even grey
+  riser: std({ map: noiseTex(1.2, '#f1efea', 5), roughness: .8 }),
 };
 const leafMats = ['#5d7d3c', '#6c8a42', '#4f6f36'].map(c => std({ color: c, roughness: .95, flatShading: true }));
 
@@ -410,12 +412,13 @@ function wallFace(fi, b) {
 }
 
 // ---------------------------------------------------------------- plinth, floors, steps
+const stepM = [M.riser, M.riser, M.tread, M.riser, M.riser, M.riser]; // face order +x, -x, top, bottom, -y, +y
 const slabMat = top => [M.plinth, M.plinth, top, M.plinth, M.plinth, M.plinth];
 box(105562, 114392, -29557, -22777, 0, FFL, slabMat(M.vit), { floor: true });
 box(105562, 111192, -33157, -29557, 0, FFL, slabMat(M.vit), { floor: true });
-box(111193, 113862, -32627, -29557, 0, FFL, slabMat(M.porch), { floor: true });
-box(111193, 114162, -32927, -32627, 0, .30, M.kota, { floor: true }); box(113862, 114162, -32627, -29557, 0, .30, M.kota, { floor: true });
-box(111193, 114392, -33157, -32927, 0, .15, M.kota, { floor: true }); box(114162, 114392, -32927, -29557, 0, .15, M.kota, { floor: true });
+box(111193, 113862, -32627, -29557, 0, FFL, [M.riser, M.riser, M.porch, M.riser, M.riser, M.riser], { floor: true });
+box(111193, 114162, -32927, -32627, 0, .30, stepM, { floor: true }); box(113862, 114162, -32627, -29557, 0, .30, stepM, { floor: true });
+box(111193, 114392, -33157, -32927, 0, .15, stepM, { floor: true }); box(114162, 114392, -32927, -29557, 0, .15, stepM, { floor: true });
 plane(107592, 109162, -25527, -23007, FFL + .003, M.t300); plane(109392, 110962, -25527, -23007, FFL + .003, M.t300);
 
 // ---------------------------------------------------------------- walls (as drawn)
@@ -511,12 +514,12 @@ for (const o of OPEN) {
 box(108285, 112690, -22777, -21777, HEAD, HEAD + .15, M.extPaint);
 // steps down to the garden from the french doors (elevations a and b), kept within the canopy fins:
 // a 311 mm landing at floor level outside the doors, then two 250 mm treads, the bottom riser flush with the fins' outer face
-box(105792, 110962, -33468, -33157, 0, FFL, M.kota, { floor: true });   // south: landing
-box(105792, 110962, -33718, -33468, 0, .30, M.kota, { floor: true });
-box(105792, 110962, -33968, -33718, 0, .15, M.kota, { floor: true });
-box(105251, 105562, -32933, -25751, 0, FFL, M.kota, { floor: true });   // west: landing
-box(105001, 105251, -32933, -25751, 0, .30, M.kota, { floor: true });
-box(104751, 105001, -32933, -25751, 0, .15, M.kota, { floor: true });
+box(105792, 110962, -33468, -33157, 0, FFL, stepM, { floor: true });   // south: landing
+box(105792, 110962, -33718, -33468, 0, .30, stepM, { floor: true });
+box(105792, 110962, -33968, -33718, 0, .15, stepM, { floor: true });
+box(105251, 105562, -32933, -25751, 0, FFL, stepM, { floor: true });   // west: landing
+box(105001, 105251, -32933, -25751, 0, .30, stepM, { floor: true });
+box(104751, 105001, -32933, -25751, 0, .15, stepM, { floor: true });
 // brick face to the plinth where the living / porch wall meets the porch steps
 box(110962, 111193, -33157, -32627, 0, FFL, M.brick, { col: true });
 
