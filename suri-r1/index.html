@@ -542,14 +542,16 @@ wet(ROOMS.t2, M.wallT, { N: [[110084, 110690, 1.50]], E: [[-25527, -24777, 0]] }
 // up to the parapet top (about 1.30 m deep), so the roof line reads as one band all round.
 const TER = SLAB + .10, PAR = SLAB + .50;
 const under = () => CEIL; // flat soffit: fans and lights hang from it
-const slabM = [M.extPaint, M.extPaint, M.roof, M.ceiling, M.extPaint, M.extPaint];
+const slabM = [M.beige, M.beige, M.roof, M.ceiling, M.beige, M.beige]; // slab edge reads with the wall and parapet; canopy edges sit behind the fascia
 for (const r of [[105562, 114392, -33157, -22777], [105562, 111192, -33968, -33157], [104751, 105562, -33157, -25527]]) {
   box(...r, CEIL, SLAB, slabM, { g: G.roof });
   box(...r, SLAB, TER, M.roof, { g: G.roof, cast: false });                       // brickbat coba with finishing coat
 }
 // parapets on the rear and the uncovered stretches of the two sides
-for (const w of [[105562, 114392, -23007, -22777], [114162, 114392, -29557, -23007], [105562, 105792, -25527, -23007]]) {
-  box(...w, SLAB, PAR, M.extPaint, { g: G.roof });
+// outer faces beige to match the walls, terrace side white; face order +x, -x, top, bottom, -y (drawing), +y (drawing)
+const W_ = M.extPaint, B_ = M.beige;
+for (const [w, mats] of [[[105562, 114392, -23007, -22777], [B_, B_, W_, W_, W_, B_]], [[114162, 114392, -29557, -23007], [B_, W_, W_, W_, W_, W_]], [[105562, 105792, -25527, -23007], [W_, B_, W_, W_, W_, W_]]]) {
+  box(...w, SLAB, PAR, mats, { g: G.roof });
   box(w[0] - 20, w[1] + 20, w[2] - 20, w[3] + 20, PAR, PAR + .05, M.coping, { g: G.roof });
 }
 // RCC fascia / upstand, 125 mm, round the south canopy, the side (west-drawn) canopy and the porch
