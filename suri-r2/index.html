@@ -49,9 +49,9 @@ button,select{font:inherit;color:inherit}
 .seg{display:flex;padding:3px;gap:3px}
 #opt{position:fixed;left:392px;top:14px;z-index:2}
 #opt a{display:flex;align-items:center;padding:0 14px;height:38px;border-radius:7px;font-weight:500;color:inherit;text-decoration:none;white-space:nowrap}
-#opt a.on{background:var(--brick);color:#fff}#opt a:not(.on):hover{background:rgba(0,0,0,.06)}
-@media(max-width:1200px){#opt{left:14px;top:162px}}
-@media(max-width:700px){#opt{top:auto;left:14px;right:auto;top:100px}#opt a{height:32px;padding:0 10px;font-size:14px}}
+#opt a.on{background:var(--brick);color:#fff}#opt a.home{border-right:1px solid var(--line);border-radius:7px 0 0 7px;margin-right:2px}#opt a:not(.on):hover{background:rgba(0,0,0,.06)}
+@media(max-width:1320px){#opt{left:14px;top:162px}}
+@media(max-width:700px){#opt{top:auto;left:14px;right:auto;top:100px}#opt a{height:32px;padding:0 8px;font-size:14px}#opt .t{display:none}}
 
 .seg button,.btn{border:0;background:transparent;padding:0 14px;height:38px;border-radius:7px;cursor:pointer;font-weight:500}
 .seg button.on{background:var(--brick);color:#fff}
@@ -68,7 +68,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #sunlbl{font-size:13px;color:var(--mute)}
 @media(max-width:700px){#bar{top:auto;bottom:14px;right:50%;transform:translateX(50%);flex-wrap:nowrap;gap:6px}.seg button{padding:0 9px}.btn{padding:0 10px}#layers{top:auto;bottom:70px;right:50%;transform:translateX(50%)}select{max-width:118px;padding:0 6px}}
 </style>
-<nav id="opt" class="seg pnl" aria-label="Design option"><a href="/suri-r1/">R1 · Flat RCC roof</a><a href="/suri-r2/" class="on" aria-current="page">R2 · Sheet roof</a></nav>
+<nav id="opt" class="seg pnl" aria-label="Design option"><a href="/suri/" class="home" aria-label="Home: Suri Residence">⌂<span class="t">&nbsp;Home</span></a><a href="/suri-r1/">R1 · Flat RCC roof</a><a href="/suri-r2/" class="on" aria-current="page">R2 · Sheet roof</a></nav>
 <nav id="bar">
   <div class="seg pnl" role="group" aria-label="Mode"><button id="mOrbit" class="on">Orbit</button><button id="mWalk">Walk</button></div>
   <select id="view" aria-label="Go to view">
