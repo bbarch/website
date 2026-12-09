@@ -260,6 +260,9 @@ const M = {
   plaster: std({ map: noiseTex(1.5, '#efe9df', 7), roughness: .95 }),
   ceiling: std({ color: '#f4f2ee', roughness: .95 }),
   extPaint: std({ map: noiseTex(1.5, '#ebe6dc', 9), roughness: .9 }),
+  beige: std({ map: noiseTex(1.5, '#d8c6a5', 9), roughness: .9 }),      // outside walls
+  band: std({ map: noiseTex(1.5, '#a5875f', 9), roughness: .85 }),      // lintel band, darker shade
+  groove: std({ color: '#5e4c36', roughness: .95 }),
   plinth: std({ map: noiseTex(1.5, '#8f8b84', 12), roughness: .95 }),
   vit: std({ map: grid(1.2, 1.2, 2, 2, '#dcd6cc', '#bcb4a8', { veins: 14, vary: .02 }), roughness: .3 }),
   lam: std({ map: planks(1.2, 1.14, 6, '#b48857'), roughness: .55 }),
@@ -408,7 +411,7 @@ function wallFace(fi, b) {
   if (fi === 2 || fi === 3) return M.plaster;
   const mx = (b.x1 + b.x2) / 2, my = (b.y1 + b.y2) / 2;
   const p = fi === 0 ? [b.x2 + 40, my] : fi === 1 ? [b.x1 - 40, my] : fi === 4 ? [mx, b.y1 - 40] : [mx, b.y2 + 40];
-  return surf(p[0], p[1]) === 'in' ? M.plaster : M.extPaint;
+  return surf(p[0], p[1]) === 'in' ? M.plaster : M.beige;
 }
 
 // ---------------------------------------------------------------- plinth, floors, steps
@@ -436,7 +439,7 @@ const WALLS = [
 const WINGS = [[105562, 105792, -33968, -33157], [110962, 111192, -33968, -33157], [104751, 105562, -25751, -25527], [104751, 105562, -33157, -32933]];
 for (const w of WALLS) box(...w, FFL, CEIL, wallFace, { col: true });
 for (const w of WINGS) box(...w, 0, CEIL - .02, wallFace, { col: true });
-box(114087, 114397, -33162, -32852, 0, CEIL, M.extPaint, { col: true }); // porch column, plastered and painted
+box(114087, 114397, -33162, -32852, 0, CEIL, M.beige, { col: true }); // porch column, plastered and painted
 
 // ---------------------------------------------------------------- openings
 const OPEN = [
@@ -501,6 +504,17 @@ for (const o of OPEN) {
   } else aluOpening(o, R, a, b, t0, t1, mid, lo);
 }
 
+// lintel band: 300 mm of darker paint from door-head level, 12 mm proud of the wall, with two 15 mm grooves.
+// Every opening's head is at HEAD, so the band runs unbroken round the house, the canopy fins and the porch column,
+// and carries on along the foot of the canopy and porch fascias (see roof), which also start at HEAD.
+{ const BAND = [[105562, 114392, -22777, -22777], [105562, 105562, -33157, -22777], [114392, 114392, -29557, -22777], [111192, 114392, -29557, -29557],
+    [111192, 111192, -33157, -29557], [105562, 111192, -33157, -33157], ...WINGS, [114087, 114397, -33162, -32852]];
+  for (const r of BAND) lintelBand(r); }
+function lintelBand(r, g = G.base) {
+  const strip = (h0, h1, d, mat) => box(r[0] - d, r[1] + d, r[2] - d, r[3] + d, HEAD + h0, HEAD + h1, mat, { g, cast: false });
+  for (const [h0, h1] of [[0, .09], [.105, .195], [.21, .30]]) strip(h0, h1, 12, M.band);
+  for (const [h0, h1] of [[.09, .105], [.195, .21]]) strip(h0, h1, 5, M.groove);
+}
 // steps down to the garden from the french doors (elevations a and b), kept within the canopy fins:
 // a 311 mm landing at floor level outside the doors, then two 250 mm treads, the bottom riser flush with the fins' outer face
 box(105792, 110962, -33468, -33157, 0, FFL, M.kota, { floor: true });   // south: landing
@@ -543,7 +557,7 @@ for (const f of [
   [105437, 111317, -34093, -33968], [105437, 105562, -34093, -33157], [111192, 111317, -34093, -33282],   // south canopy
   [111192, 114517, -33282, -33157], [114392, 114517, -33282, -29557],                                     // porch front and side
   [104626, 104751, -33282, -25402], [104626, 105562, -33282, -33157], [104626, 105562, -25527, -25402]]) { // side canopy
-  box(...f, HEAD, PAR, M.extPaint, { g: G.roof });
+  box(...f, HEAD, PAR, M.extPaint, { g: G.roof }); lintelBand(f, G.roof);
   box(f[0] - 20, f[1] + 20, f[2] - 20, f[3] + 20, PAR, PAR + .05, M.coping, { g: G.roof });
 }
 // rainwater: six khurras with 110 mm uPVC downpipes
