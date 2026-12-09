@@ -475,11 +475,14 @@ for (const o of OPEN) {
   }
 }
 
-// sunshade 150 mm thick over the north windows, underside at the window head (elevation c)
-box(108285, 112798, -22777, -22327, HEAD, HEAD + .15, M.extPaint);
+// sunshade 150 mm thick, projecting 1.0 m, over the north windows, underside at the window head (elevations b, c, d)
+box(108285, 112798, -22777, -21777, HEAD, HEAD + .15, M.extPaint);
 // steps from the living room french door down to the front garden, full width between the canopy fins (elevation a)
 box(105792, 110962, -33457, -33157, 0, .30, M.kota, { floor: true });
 box(105792, 110962, -33757, -33457, 0, .15, M.kota, { floor: true });
+// the same steps from the bedroom 1 and living room french doors on the west, between the canopy fins (elevation b)
+box(105262, 105562, -32933, -25751, 0, .30, M.kota, { floor: true });
+box(104962, 105262, -32933, -25751, 0, .15, M.kota, { floor: true });
 
 // ---------------------------------------------------------------- wet-area wall tiles to 2.13 m
 function wet(r, mat, gaps) {
@@ -526,8 +529,7 @@ for (const c of [[105542, 114412, -23027, -22757], [105542, 114412, -33177, -329
 const cTop = d => 3.62 - d / 10000; // d = mm out from the wall face
 hexa(105562, 111192, -33968, -33157, (x, y) => cTop(-33157 - y) - PT, (x, y) => cTop(-33157 - y), sheetM, { g: G.roof });
 hexa(104751, 105562, -33157, -25527, x => cTop(105562 - x) - PT, x => cTop(105562 - x), sheetM, { g: G.roof });
-hexa(114392, 115472, -29557, -22777, x => cTop(x - 114392) - PT, x => cTop(x - 114392), sheetM, { g: G.roof });
-for (const f of [[114392, 115597, -22777, -22652], [115472, 115597, -29682, -22652], [114392, 115597, -29682, -29557],
+for (const f of [
   [111192, 111317, -34093, -33157], [105437, 111317, -34093, -33968], [105437, 105562, -34093, -33157], [104626, 105562, -33282, -33157], [104626, 104751, -33282, -25402], [104626, 105562, -25527, -25402]])
   box(...f, 3.30, 3.70, M.extPaint, { g: G.roof });
 // rainwater: outlets through the north parapet, 110 mm downpipes on the rear wall
@@ -690,15 +692,15 @@ const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor'
 const OPEN_SPEC = 'GI sheet frames, powder coated to an approved shade, 5 mm float glass';
 const DOOR_SPEC = '25 / 32 mm flush doors, painted and finished, on GI frames';
 const INFO = {
-  living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 west 3.07 × 2.40 m and FD3 south 3.37 × 2.40 m two-sash sliding french doors: ' + OPEN_SPEC + '. Main door D1 1.00 × 2.40 m'], ['Steps', 'Three steps of 150 mm from FD3 down to the front garden, across the full width under the canopy'], EL] },
+  living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 west 3.07 × 2.40 m and FD3 south 3.37 × 2.40 m two-sash sliding french doors: ' + OPEN_SPEC + '. Main door D1 1.00 × 2.40 m'], ['Steps', 'Three steps of 150 mm down to the garden from FD3 (south) and FD2 (west), across the full width under each canopy'], EL] },
   lobby: { t: 'Lobby', s: 'Links living, bedrooms and kitchen', rows: [VT, FIN, CL, ['Doors', 'D2 to each bedroom 0.90 × 2.40 m; D3 to kitchen 0.80 × 2.40 m; ' + DOOR_SPEC]] },
-  bed1: { t: 'Bedroom 1', s: '3.87 × 2.97 m', rows: [VT, FIN, CL, ['Openings', 'FD1 west 2.07 × 2.40 m french door under canopy, ' + OPEN_SPEC + '; D2 0.90 × 2.40 m'], ['Off this room', 'Store and attached toilet'], EL] },
+  bed1: { t: 'Bedroom 1', s: '3.87 × 2.97 m', rows: [VT, FIN, CL, ['Openings', 'FD1 west 2.07 × 2.40 m french door under canopy, ' + OPEN_SPEC + ', with three 150 mm steps down to the garden; D2 0.90 × 2.40 m'], ['Off this room', 'Store and attached toilet'], EL] },
   bed2: { t: 'Bedroom 2', s: '2.97 × 3.82 m', rows: [VT, FIN, CL, ['Openings', 'W2 north window 1.40 × 1.95 m, sill 450 mm, under a 150 mm sunshade, ' + OPEN_SPEC + '; D2 0.90 × 2.40 m'], ['Off this room', 'Attached toilet'], EL] },
   kit: { t: 'Kitchen', s: '2.97 × 2.27 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Ceramic tiles 2 ft high above the counter; distemper elsewhere'], ['Counter', 'L-shaped kitchen counter with sink'], ['Window', 'W1 1.80 × 1.35 m, ' + OPEN_SPEC + ', sill at 1.05 m'], ['Electrical', 'Two 6A points and one 16A point, light and fan points'], ['Not included', 'Modular cabinets, chimney and hob']] },
   t1: TOI, t2: TOI,
   store: { t: 'Store', s: '1.57 × 2.52 m', rows: [VT, FIN, CL, ['Door', 'D4 0.75 × 2.40 m, off bedroom 1; ' + DOOR_SPEC]] },
   porch: { t: 'Entrance porch', s: '3.20 × 3.60 m', rows: [['Floor', 'Tiles, to be approved by the client / architect or supplied by the client'], ['Ceiling', 'Underside of the insulated roof sheet'], ['Steps', 'Three steps of 150 mm up to floor level'], ['Entrance', 'D1 1.00 × 2.40 m, ' + DOOR_SPEC]] },
-  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies 109.7 m² · sheet roof', rows: [['Structure', 'RCC frame: 230 × 230 mm columns and plinth beams, or as specified by the structural engineer'], ['Walls', '230 mm brick outside walls, Snowcem or equivalent finish; 115 mm brick walls inside'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', '0.5 mm insulated roofing sheet on MS purlins, twin pitch at about 1:10, concealed behind the brick parapet so it is not seen from the ground'], ['Rainwater', 'Box gutters behind the east and west parapets, outlets through the north parapet, downpipes on the rear wall'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', 'Brick wall 1.65 m above road with 230 × 230 mm piers at 3 m; MS gate about 8 × 6 ft'], ['Driveway', 'Paver blocks on 50 mm sand bed, gate to entrance, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
+  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies 102.4 m² · sheet roof', rows: [['Structure', 'RCC frame: 230 × 230 mm columns and plinth beams, or as specified by the structural engineer'], ['Walls', '230 mm brick outside walls, Snowcem or equivalent finish; 115 mm brick walls inside'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', '0.5 mm insulated roofing sheet on MS purlins, twin pitch at about 1:10, concealed behind the brick parapet so it is not seen from the ground'], ['Rainwater', 'Box gutters behind the east and west parapets, outlets through the north parapet, downpipes on the rear wall'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', 'Brick wall 1.65 m above road with 230 × 230 mm piers at 3 m; MS gate about 8 × 6 ft'], ['Driveway', 'Paver blocks on 50 mm sand bed, gate to entrance, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
 };
 const info = document.getElementById('info'), infoBody = document.getElementById('infoBody');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
