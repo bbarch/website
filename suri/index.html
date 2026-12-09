@@ -74,12 +74,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <button class="btn" id="lyBtn" aria-expanded="false">Layers</button>
   <button class="btn" id="helpBtn" aria-label="Help">?</button>
 </nav>
+<div id="satCredit" hidden>Imagery © Esri, Maxar, Earthstar Geographics</div>
 <div id="layers" class="pnl">
   <label><input type="checkbox" id="tRoof" checked> Roof</label>
   <label><input type="checkbox" id="tFurn" checked> Furniture</label>
   <small>Indicative layout from the drawing; furniture is not in scope</small>
   <label><input type="checkbox" id="tLand" checked> Landscape and future works</label>
   <small>Lawn, trees, lap pool deck, service shed: shown for context, not in scope</small>
+  <label><input type="checkbox" id="tSat" checked> Satellite surroundings</label>
+  <small>Esri imagery around the plot, matched to the plot by eye</small>
   <label><input type="checkbox" id="tLab" checked> Room labels</label>
   <label><input type="checkbox" id="tLights" checked> Interior lights</label>
   <div class="sun"><label for="tSun" style="min-height:0">Sun position</label><input type="range" id="tSun" min="6.5" max="18.5" step="0.25"><div id="sunlbl"></div></div>
@@ -95,6 +98,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #info summary{cursor:pointer;color:var(--mute);font-size:14px;margin-bottom:6px;min-height:28px}
 #info .x{position:absolute;right:6px;top:6px;width:36px;height:36px;border:0;background:none;cursor:pointer;font-size:20px;color:var(--mute)}
 @media(max-width:700px){#info{bottom:72px;max-height:38vh}}
+#satCredit{position:fixed;left:50%;transform:translateX(-50%);bottom:4px;font-size:11px;color:#fff;text-shadow:0 0 3px #000;pointer-events:none;white-space:nowrap}
 #mini{position:fixed;right:14px;bottom:14px;width:128px;height:250px;padding:0;cursor:crosshair}
 @media(max-width:700px){#mini{display:none;bottom:auto;top:96px;width:80px;height:156px}body.walk #mini{display:block}}
 #hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:8px 14px;font-size:14px;display:none;text-align:center;max-width:calc(100vw - 300px)}
@@ -640,6 +644,25 @@ plane(80000, 140000, -53500, -46343, .006, M.asphalt);
 for (let x = 82000; x < 140000; x += 6000) plane(x, x + 3000, -50000, -49880, .01, M.white);
 box(80000, 111991, -46343, -46193, 0, .15, M.kerb, { cast: false }); box(116240, 140000, -46343, -46193, 0, .15, M.kerb, { cast: false });
 for (const [cx, phi] of [[111991, -Math.PI / 2], [116240, Math.PI]]) { const k = new THREE.Mesh(new THREE.TorusGeometry(.768, .075, 6, 16, Math.PI / 2), M.kerb); k.rotation.order = 'YXZ'; k.rotation.set(-Math.PI / 2, phi, 0); k.position.set(X(cx), 0, Z(-45575)); scene.add(k); }
+// satellite surroundings: Esri World Imagery, zoom 19 (0.2626 m/px at 28.4°N), 7 x 7 tiles = 470 m square.
+// Site (28.405710, 77.014332): the vacant plot is matched by eye to the drawn plot. True north is drawing-left (model -x),
+// so the road (drawing bottom) is on the west. That road sits under tree canopy in the image, so the drawn road stays on top.
+// image right (east) = model -z, image down (south) = model +x.
+const SAT = (() => {
+  const Z0 = 19, TX = 374301, TY = 218965, N = 7, PX = 256 * N, s = 40075016.686 * Math.cos(28.40571 * Math.PI / 180) / 2 ** (Z0 + 8);
+  const c = document.createElement('canvas'); c.width = c.height = PX; const g = c.getContext('2d'); g.fillStyle = '#8b8f6e'; g.fillRect(0, 0, PX, PX);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = ANISO;
+  const geo = new THREE.PlaneGeometry(PX * s, PX * s); geo.rotateX(-Math.PI / 2); geo.rotateY(Math.PI / 2);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1 })); mesh.receiveShadow = true; mesh.visible = false;
+  const cu = 803.5 - PX / 2, cv = 858.5 - PX / 2; // plot centre in the mosaic, from the canvas centre
+  mesh.position.set(X(108272) - cv * s, -.004, Z(-29807) + cu * s); scene.add(mesh);
+  let ok = 0, done = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { g.drawImage(im, i * 256, j * 256); tex.needsUpdate = true; ok++; fin(); }; im.onerror = () => fin();
+    im.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${Z0}/${TY + j}/${TX + i}`; }
+  function fin() { if (++done === N * N) { SAT.ready = ok > N * N / 2; try { applyLayers(); } catch (e) {} } }
+  return { mesh, ready: false };
+})();
 plane(111954, 115472, -44507, -33157, .008, M.pavers); plane(114392, 115472, -33157, -22777, .008, M.pavers);
 plane(112759, 115472, -46343, -44507, .008, M.pavers); plane(111991, 112759, -46343, -45575, .007, M.pavers); plane(115472, 116240, -46343, -45575, .007, M.pavers);
 function bwall(x1, x2, y1, y2, alongX) {
@@ -714,11 +737,11 @@ const sunTgt = new THREE.Vector3(X(108272), 0, Z(-29807)); sun.target.position.c
 const today = new Date(), doy = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 864e5);
 const sunLbl = document.getElementById('sunlbl'), sunIn = document.getElementById('tSun');
 function setSun(hour) {
-  const D = Math.PI / 180, lat = 28.46 * D, dec = -23.44 * D * Math.cos(2 * Math.PI * (doy + 10) / 365), H = (hour - 12.4) * 15 * D;
+  const D = Math.PI / 180, lat = 28.406 * D, dec = -23.44 * D * Math.cos(2 * Math.PI * (doy + 10) / 365), H = (hour - 12.4) * 15 * D;
   let el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H));
   const A = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) + Math.PI;
   const e = Math.max(el, 3 * D), k = Math.min(1, Math.max(0, el / (25 * D)));
-  sun.position.set(sunTgt.x + Math.sin(A) * Math.cos(e) * 60, Math.sin(e) * 60, sunTgt.z - Math.cos(A) * Math.cos(e) * 60);
+  sun.position.set(sunTgt.x - Math.cos(A) * Math.cos(e) * 60, Math.sin(e) * 60, sunTgt.z - Math.sin(A) * Math.cos(e) * 60); // north = -x, east = -z
   sun.intensity = .6 + 2.6 * k; sun.color.set('#ffb070').lerp(new THREE.Color('#fff4e2'), k); hemi.intensity = .35 + .45 * k;
   const hh = Math.floor(hour), mm = Math.round((hour - hh) * 60);
   sunLbl.textContent = `${today.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · sun ${Math.round(el / D)}° up`;
@@ -729,20 +752,20 @@ sunIn.addEventListener('input', () => setSun(+sunIn.value));
 // ---------------------------------------------------------------- room information (from the specification)
 const FIN = ['Walls', 'Plaster and distemper'], CL = ['Ceiling', 'Underside of the insulated roof sheet, sloping from about 3.05 m at the sides to 3.6 m at the centre; MS purlins exposed and painted'], VT = ['Floor', 'Tiles, basic rate Rs 35 per sq ft, to be approved by the client / architect or supplied by the client'];
 const EL = ['Electrical', 'Two wall light points and one fan point; 6A socket points'];
-const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Tiles to 7 ft (2.13 m); distemper above'], ['Fittings', 'Indian-make English WC with seat, wash basin, two taps and one shower, to be approved by the client / architect'], ['Electrical', '16A point for a geyser, light and fan points'], ['Other', 'High-level window 0.60 × 0.90 m, sill 1.50 m, pressed GI steel: fixed frosted light below a top-hung ventilator, under the north sunshade; flush door 0.75 × 2.40 m, painted, on GI frame']] };
+const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Tiles to 7 ft (2.13 m); distemper above'], ['Fittings', 'Indian-make English WC with seat, wash basin, two taps and one shower, to be approved by the client / architect'], ['Electrical', '16A point for a geyser, light and fan points'], ['Other', 'High-level window 0.60 × 0.90 m, sill 1.50 m, pressed GI steel: fixed frosted light below a top-hung ventilator, under the east sunshade; flush door 0.75 × 2.40 m, painted, on GI frame']] };
 const OPEN_SPEC = 'pressed GI steel side-hung casements, powder coated to an approved shade, with glazing bars';
 const FD_SPEC = 'pressed GI steel french doors, powder coated: a pair of side-hung leaves opening out under the canopy, fixed side lights, glazing bars keeping each pane to about 1 m², toughened glass in the doors and low panes';
 const DOOR_SPEC = '25 / 32 mm flush doors, painted and finished, on GI frames';
 const INFO = {
-  living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 west 3.07 × 2.40 m and FD3 south 3.37 × 2.40 m: ' + FD_SPEC + '. Main door D1 1.00 × 2.40 m'], ['Steps', 'Three steps of 150 mm down to the garden from FD3 (south) and FD2 (west), across the full width under each canopy'], EL] },
+  living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 north 3.07 × 2.40 m and FD3 west 3.37 × 2.40 m: ' + FD_SPEC + '. Main door D1 1.00 × 2.40 m'], ['Steps', 'Three steps of 150 mm down to the garden from FD3 (west) and FD2 (north), across the full width under each canopy'], EL] },
   lobby: { t: 'Lobby', s: 'Links living, bedrooms and kitchen', rows: [VT, FIN, CL, ['Doors', 'D2 to each bedroom 0.90 × 2.40 m; D3 to kitchen 0.80 × 2.40 m; ' + DOOR_SPEC]] },
-  bed1: { t: 'Bedroom 1', s: '3.87 × 2.97 m', rows: [VT, FIN, CL, ['Openings', 'FD1 west 2.07 × 2.40 m: ' + FD_SPEC + ', with three 150 mm steps down to the garden; D2 0.90 × 2.40 m'], ['Off this room', 'Store and attached toilet'], EL] },
-  bed2: { t: 'Bedroom 2', s: '2.97 × 3.82 m', rows: [VT, FIN, CL, ['Openings', 'W2 north window 1.20 × 1.35 m, sill 1.05 m, under a 150 mm sunshade, ' + OPEN_SPEC + '; D2 0.90 × 2.40 m'], ['Off this room', 'Attached toilet'], EL] },
+  bed1: { t: 'Bedroom 1', s: '3.87 × 2.97 m', rows: [VT, FIN, CL, ['Openings', 'FD1 north 2.07 × 2.40 m: ' + FD_SPEC + ', with three 150 mm steps down to the garden; D2 0.90 × 2.40 m'], ['Off this room', 'Store and attached toilet'], EL] },
+  bed2: { t: 'Bedroom 2', s: '2.97 × 3.82 m', rows: [VT, FIN, CL, ['Openings', 'W2 east window 1.20 × 1.35 m, sill 1.05 m, under a 150 mm sunshade, ' + OPEN_SPEC + '; D2 0.90 × 2.40 m'], ['Off this room', 'Attached toilet'], EL] },
   kit: { t: 'Kitchen', s: '2.97 × 2.27 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Ceramic tiles 2 ft high above the counter; distemper elsewhere'], ['Counter', 'L-shaped kitchen counter with sink'], ['Window', 'W1 1.80 × 1.35 m, ' + OPEN_SPEC + ', sill at 1.05 m'], ['Electrical', 'Two 6A points and one 16A point, light and fan points'], ['Not included', 'Modular cabinets, chimney and hob']] },
   t1: TOI, t2: TOI,
   store: { t: 'Store', s: '1.57 × 2.52 m', rows: [VT, FIN, CL, ['Door', 'D4 0.75 × 2.40 m, off bedroom 1; ' + DOOR_SPEC]] },
   porch: { t: 'Entrance porch', s: '3.20 × 3.60 m', rows: [['Floor', 'Tiles, to be approved by the client / architect or supplied by the client'], ['Ceiling', 'Underside of the insulated roof sheet'], ['Steps', 'Three steps of 150 mm up to floor level'], ['Entrance', 'D1 1.00 × 2.40 m, ' + DOOR_SPEC]] },
-  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies 102.4 m² · sheet roof', rows: [['Structure', 'RCC frame: 230 × 230 mm columns and plinth beams, or as specified by the structural engineer'], ['Walls', '230 mm brick outside walls, Snowcem or equivalent finish; 115 mm brick walls inside'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', '0.5 mm insulated roofing sheet on MS purlins, twin pitch at about 1:10, concealed behind the brick parapet so it is not seen from the ground'], ['Rainwater', 'Box gutters behind the east and west parapets, outlets through the north parapet, downpipes on the rear wall'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', 'Brick wall 1.65 m above road with 230 × 230 mm piers at 3 m; MS gate about 8 × 6 ft'], ['Nameplate', 'Corten steel plate 450 × 450 mm on the road face beside the gate, SURI and A7/11 laser-cut through, 30 mm off the wall with a warm LED panel behind'], ['Driveway', 'Paver blocks on 50 mm sand bed, gate to entrance, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
+  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies 102.4 m² · sheet roof', rows: [['Structure', 'RCC frame: 230 × 230 mm columns and plinth beams, or as specified by the structural engineer'], ['Walls', '230 mm brick outside walls, Snowcem or equivalent finish; 115 mm brick walls inside'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', '0.5 mm insulated roofing sheet on MS purlins, twin pitch at about 1:10, concealed behind the brick parapet so it is not seen from the ground'], ['Rainwater', 'Box gutters behind the south and north parapets, outlets through the east parapet, downpipes on the rear wall'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', 'Brick wall 1.65 m above road with 230 × 230 mm piers at 3 m; MS gate about 8 × 6 ft'], ['Nameplate', 'Corten steel plate 450 × 450 mm on the road face beside the gate, SURI and A7/11 laser-cut through, 30 mm off the wall with a warm LED panel behind'], ['Driveway', 'Paver blocks on 50 mm sand bed, gate to entrance, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
 };
 const info = document.getElementById('info'), infoBody = document.getElementById('infoBody');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -784,9 +807,10 @@ function updateLabels() {
 
 // ---------------------------------------------------------------- layers
 const $ = id => document.getElementById(id);
-const tRoof = $('tRoof'), tFurn = $('tFurn'), tLand = $('tLand'), tLab = $('tLab'), tLights = $('tLights');
-function applyLayers() { G.roof.visible = G.ceil.visible = tRoof.checked; G.furn.visible = tFurn.checked; G.land.visible = tLand.checked; G.lights.visible = tLights.checked; M.led.emissiveIntensity = tLights.checked ? 1.6 : 0; }
-for (const t of [tRoof, tFurn, tLand, tLab, tLights]) t.addEventListener('change', applyLayers);
+const tRoof = $('tRoof'), tFurn = $('tFurn'), tLand = $('tLand'), tLab = $('tLab'), tLights = $('tLights'), tSat = $('tSat');
+function applyLayers() { G.roof.visible = G.ceil.visible = tRoof.checked; G.furn.visible = tFurn.checked; G.land.visible = tLand.checked; G.lights.visible = tLights.checked; M.led.emissiveIntensity = tLights.checked ? 1.6 : 0;
+  const sat = tSat.checked && SAT.ready; SAT.mesh.visible = sat; $('satCredit').hidden = !sat; }
+for (const t of [tRoof, tFurn, tLand, tLab, tLights, tSat]) t.addEventListener('change', applyLayers);
 $('lyBtn').onclick = () => { const o = $('layers').classList.toggle('open'); $('lyBtn').setAttribute('aria-expanded', o); };
 $('helpBtn').onclick = () => $('help').classList.toggle('open'); $('helpX').onclick = () => $('help').classList.remove('open');
 
@@ -892,8 +916,8 @@ function drawMini() {
   rect(105562, 114392, -33157, -22777, dark ? '#4a3f37' : '#f6f1ea'); rect(105562, 111192, -33968, -33157, dark ? '#3a332e' : '#ece5da');
   mg.fillStyle = dark ? '#e7b49a' : '#8e3d1f'; for (const w of [...WALLS, ...WINGS]) rect(...w, mg.fillStyle);
   mg.strokeStyle = dark ? '#aaa' : '#777'; mg.lineWidth = 2; mg.strokeRect(mx(100772), my(-14807), mx(115772) - mx(100772), my(-44807) - my(-14807));
-  mg.fillStyle = dark ? '#ddd' : '#333'; mg.font = 'bold 22px Archivo,sans-serif'; mg.textAlign = 'center'; mg.fillText('N', W - 22, 30);
-  mg.beginPath(); mg.moveTo(W - 22, 34); mg.lineTo(W - 30, 52); mg.lineTo(W - 14, 52); mg.closePath(); mg.fill();
+  mg.fillStyle = dark ? '#ddd' : '#333'; mg.font = 'bold 22px Archivo,sans-serif'; mg.textAlign = 'center'; mg.fillText('N', W - 50, 36);
+  mg.beginPath(); mg.moveTo(W - 38, 28); mg.lineTo(W - 18, 20); mg.lineTo(W - 18, 36); mg.closePath(); mg.fill();
   let px, pz, ang;
   if (mode === 'walk') { px = player.x; pz = player.z; ang = player.yaw; }
   else { px = camera.position.x; pz = camera.position.z; ang = Math.atan2(-(controls.target.x - px), -(controls.target.z - pz)); }
@@ -943,7 +967,7 @@ function loop() {
 }
 flushBatches(); applyLayers();
 camera.position.copy(fitAspect(OV.aerial)); controls.target.set(...OV.aerial.t); controls.update();
-window.__suri = { renderer, floorAt, colliders, walkStep, keys, goOrbit, goWalk, player, camera, setSun, G, tRoof, applyLayers, showInfo };
+window.__suri = { renderer, floorAt, colliders, walkStep, keys, goOrbit, goWalk, player, camera, setSun, G, tRoof, applyLayers, showInfo, controls, SAT };
 loop();
 }
 </script>
