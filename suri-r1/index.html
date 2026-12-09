@@ -25,10 +25,6 @@ button,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js","three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js"}}</script>
-</head>
-<body>
-<div id="stage"></div>
-
 <style>
 #title{position:fixed;left:14px;top:14px;padding:12px 16px 12px 14px;border-left:4px solid var(--brick);max-width:min(360px,calc(100vw - 28px))}
 #title h1{margin:0;font-size:20px;line-height:1.1;font-weight:700}
@@ -38,12 +34,6 @@ button,select{font:inherit;color:inherit}
 #title p a{color:var(--brick-ink);font-weight:600;white-space:nowrap}
 @media(max-width:700px){#title{padding:8px 12px}#title h1{font-size:16px}#title .facts{display:none}#title p{font-size:13px}}
 </style>
-<header id="title" class="pnl">
-  <h1>Suri Residence</h1>
-  <p>Plot A7/11, Alameda, Sector 73, Gurgaon · bbArch · Option R1: flat RCC roof</p>
-  <div class="facts"><span><b>91.7 m²</b> covered</span><span>Floor <b>+450</b> above road</span><span>Clear height <b>3.05 m</b></span></div>
-</header>
-
 <style>
 #bar{position:fixed;right:14px;top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:calc(100vw - 28px)}
 .seg{display:flex;padding:3px;gap:3px}
@@ -68,38 +58,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #sunlbl{font-size:13px;color:var(--mute)}
 @media(max-width:700px){#bar{top:auto;bottom:14px;right:50%;transform:translateX(50%);flex-wrap:nowrap;gap:6px}.seg button{padding:0 9px}.btn{padding:0 10px}#layers{top:auto;bottom:70px;right:50%;transform:translateX(50%)}select{max-width:118px;padding:0 6px}}
 </style>
-<nav id="opt" class="seg pnl" aria-label="Design option"><a href="/suri/" class="home" aria-label="Home: Suri Residence">⌂<span class="t">&nbsp;Home</span></a><a href="/suri-r1/" class="on" aria-current="page">R1 · Flat RCC roof</a><a href="/suri-r2/">R2 · Sheet roof</a></nav>
-<nav id="bar">
-  <div class="seg pnl" role="group" aria-label="Mode"><button id="mOrbit" class="on">Orbit</button><button id="mWalk">Walk</button></div>
-  <select id="view" aria-label="Go to view">
-    <optgroup label="Overview">
-      <option value="o:aerial">Aerial</option><option value="o:doll">Dollhouse (roof off)</option><option value="o:plan">Plan from above</option><option value="o:front">Front elevation</option><option value="o:rear">Rear garden view</option><option value="o:street">From the road</option><option value="o:name">Nameplate at the gate</option>
-    </optgroup>
-    <optgroup label="Walk to">
-      <option value="w:street">Gate</option><option value="w:porch">Porch</option><option value="w:living">Living / dining</option><option value="w:lobby">Lobby</option><option value="w:bed1">Bedroom 1</option><option value="w:bed2">Bedroom 2</option><option value="w:kit">Kitchen</option><option value="w:toilet">Toilet</option>
-    </optgroup>
-  </select>
-  <button class="btn" id="lyBtn" aria-expanded="false">Layers</button>
-  <button class="btn" id="helpBtn" aria-label="Help">?</button>
-</nav>
-<div id="satCredit" hidden>Imagery © Esri, Maxar, Earthstar Geographics</div>
-<div id="layers" class="pnl">
-  <label><input type="checkbox" id="tRoof" checked> Roof</label>
-  <label><input type="checkbox" id="tFurn" checked> Furniture</label>
-  <small>Indicative layout from the drawing; furniture is not in scope</small>
-  <label><input type="checkbox" id="tLand" checked> Landscape and future works</label>
-  <small>Lawn, trees, lap pool deck, service shed: shown for context, not in scope</small>
-  <label><input type="checkbox" id="tSat" checked> Satellite surroundings</label>
-  <small>Esri imagery around the plot, matched to the plot by eye</small>
-  <label><input type="checkbox" id="tLab" checked> Room labels</label>
-  <label><input type="checkbox" id="tLights" checked> Interior lights</label>
-  <label><input type="checkbox" id="tHQ" checked> Refine the picture when still</label>
-  <small>Soft shadows, contact shading and clean edges build up a second or two after you stop moving</small>
-  <label><input type="checkbox" id="tPT"> Photographic (path traced)</label>
-  <small id="ptNote">Traces real light bounces while the view is still. Takes a few seconds on a laptop, longer on a phone</small>
-  <div class="sun"><label for="tSun" style="min-height:0">Sun position</label><input type="range" id="tSun" min="6.5" max="18.5" step="0.25"><div id="sunlbl"></div></div>
-</div>
-
 <style>
 #info{position:fixed;left:14px;bottom:14px;width:min(380px,calc(100vw - 28px));max-height:46vh;overflow:auto;padding:14px 16px;display:none}
 #info.open{display:block}
@@ -132,6 +90,48 @@ body.walk.touch #info{left:auto;right:14px;width:min(300px,calc(100vw - 170px))}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#dfe7ec;color:#3a3630;font-size:16px;z-index:9;transition:opacity .5s}
 #load.gone{opacity:0;pointer-events:none}
 </style>
+</head>
+<body>
+<div id="stage"></div>
+
+<header id="title" class="pnl">
+  <h1>Suri Residence</h1>
+  <p>Plot A7/11, Alameda, Sector 73, Gurgaon · bbArch · Option R1: flat RCC roof</p>
+  <div class="facts"><span><b>91.7 m²</b> covered</span><span>Floor <b>+450</b> above road</span><span>Clear height <b>3.05 m</b></span></div>
+</header>
+
+<nav id="opt" class="seg pnl" aria-label="Design option"><a href="/suri/" class="home" aria-label="Home: Suri Residence">⌂<span class="t">&nbsp;Home</span></a><a href="/suri-r1/" class="on" aria-current="page">R1 · Flat RCC roof</a><a href="/suri-r2/">R2 · Sheet roof</a></nav>
+<nav id="bar">
+  <div class="seg pnl" role="group" aria-label="Mode"><button id="mOrbit" class="on">Orbit</button><button id="mWalk">Walk</button></div>
+  <select id="view" aria-label="Go to view">
+    <optgroup label="Overview">
+      <option value="o:aerial">Aerial</option><option value="o:doll">Dollhouse (roof off)</option><option value="o:plan">Plan from above</option><option value="o:front">Front elevation</option><option value="o:rear">Rear garden view</option><option value="o:street">From the road</option><option value="o:name">Nameplate at the gate</option>
+    </optgroup>
+    <optgroup label="Walk to">
+      <option value="w:street">Gate</option><option value="w:porch">Porch</option><option value="w:living">Living / dining</option><option value="w:lobby">Lobby</option><option value="w:bed1">Bedroom 1</option><option value="w:bed2">Bedroom 2</option><option value="w:kit">Kitchen</option><option value="w:toilet">Toilet</option>
+    </optgroup>
+  </select>
+  <button class="btn" id="lyBtn" aria-expanded="false">Layers</button>
+  <button class="btn" id="helpBtn" aria-label="Help">?</button>
+</nav>
+<div id="satCredit" hidden>Imagery © Esri, Maxar, Earthstar Geographics</div>
+<div id="layers" class="pnl">
+  <label><input type="checkbox" id="tRoof" checked> Roof</label>
+  <label><input type="checkbox" id="tFurn" checked> Furniture</label>
+  <small>Indicative layout from the drawing; furniture is not in scope</small>
+  <label><input type="checkbox" id="tLand" checked> Landscape and future works</label>
+  <small>Lawn, trees, lap pool deck, service shed: shown for context, not in scope</small>
+  <label><input type="checkbox" id="tSat" checked> Satellite surroundings</label>
+  <small>Esri imagery around the plot, matched to the plot by eye</small>
+  <label><input type="checkbox" id="tLab" checked> Room labels</label>
+  <label><input type="checkbox" id="tLights" checked> Interior lights</label>
+  <label><input type="checkbox" id="tHQ" checked> Refine the picture when still</label>
+  <small>Soft shadows, contact shading and clean edges build up a second or two after you stop moving</small>
+  <label><input type="checkbox" id="tPT"> Photographic (path traced)</label>
+  <small id="ptNote">Traces real light bounces while the view is still. Takes a few seconds on a laptop, longer on a phone</small>
+  <div class="sun"><label for="tSun" style="min-height:0">Sun position</label><input type="range" id="tSun" min="6.5" max="18.5" step="0.25"><div id="sunlbl"></div></div>
+</div>
+
 <div id="labels"></div>
 <aside id="info" class="pnl" aria-live="polite"><button class="x" id="infoX" aria-label="Close">×</button><div id="infoBody"></div></aside>
 <canvas id="mini" class="pnl" width="256" height="500" aria-label="Site plan; in walk mode, click to move there"></canvas>

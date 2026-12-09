@@ -16,6 +16,11 @@ jobs:
       - name: Install vnu wrapper
         run: pip install html5validator
       - name: Validate HTML
-        # CSS checking skipped: vnu's CSS engine predates modern properties
+        # External stylesheets are not checked: vnu's CSS engine predates modern properties
         # (inset, padding-block, variable font weights) and reports false errors.
-        run: html5validator --root . --blacklist bbarch2_download fonts
+        # The same false errors are ignored in inline <style> blocks, along with
+        # <script type="importmap">, which is valid HTML that this vnu build does not know.
+        run: >-
+          html5validator --root . --blacklist bbarch2_download fonts
+          --ignore-re 'CSS: "(inset|backdrop-filter|-webkit-backdrop-filter|color-scheme|aspect-ratio|text-wrap)": Property .* doesn.t exist'
+          'Bad value "importmap" for attribute "type" on element "script"'

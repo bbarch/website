@@ -17,15 +17,15 @@
 .stile{display:flex;flex-direction:column;background:var(--canvas);border:1px solid var(--hairline);border-radius:18px;overflow:hidden;text-align:left;
   font:inherit;color:inherit;padding:0;cursor:pointer;transition:box-shadow .3s ease}
 .stile:hover{box-shadow:var(--shadow)}
-.stile .im{aspect-ratio:3/2;overflow:hidden;background:var(--parchment)}
-.stile .im img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.stile .im{display:block;aspect-ratio:3/2;overflow:hidden;background:var(--parchment)}
+.stile .im img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .stile:hover .im img{transform:scale(1.03)}
 .stile .im.wip{display:grid;place-items:center;background:var(--parchment)}
 .stile .im.wip span{font:600 21px/1.19 var(--display);letter-spacing:.231px;color:var(--muted-48)}
 .stile .tx{padding:22px 24px 24px;display:flex;flex-direction:column;gap:4px}
 .stile .n{font-size:12px;letter-spacing:-.12px;color:var(--muted-48)}
-.stile h2{font:600 24px/1.17 var(--display);letter-spacing:.2px}
-.stile p{font-size:14px;line-height:1.43;letter-spacing:-.224px;color:var(--muted-80)}
+.stile .h{display:block;font:600 24px/1.17 var(--display);letter-spacing:.2px}
+.stile .p{display:block;font-size:14px;line-height:1.43;letter-spacing:-.224px;color:var(--muted-80)}
 .stile .go{color:var(--primary);font-size:14px;margin-top:10px}
 .stile .go::after{content:" ›"}
 @media (max-width:640px){.suri-grid{grid-template-columns:1fr}}
@@ -70,20 +70,20 @@ dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);bac
   <div class="wrap">
     <div class="suri-grid">
       <button class="stile" data-open="drawings" aria-haspopup="dialog" data-reveal>
-        <div class="im"><img src="drawing-thumb.jpg" width="900" height="600" alt=""></div>
-        <div class="tx"><span class="n">01</span><h2>Drawings</h2><p>Site and ground floor plan, as approved.</p><span class="go">View drawing</span></div>
+        <span class="im"><img src="drawing-thumb.jpg" width="900" height="600" alt=""></span>
+        <span class="tx"><span class="n">01</span><span class="h">Drawings</span><span class="p">Site and ground floor plan, as approved.</span><span class="go">View drawing</span></span>
       </button>
       <button class="stile" data-open="specifications" aria-haspopup="dialog" data-reveal>
-        <div class="im wip"><span>Work in progress</span></div>
-        <div class="tx"><span class="n">02</span><h2>Specifications</h2><p>Finishes, fittings and materials.</p><span class="go">View specifications</span></div>
+        <span class="im wip"><span>Work in progress</span></span>
+        <span class="tx"><span class="n">02</span><span class="h">Specifications</span><span class="p">Finishes, fittings and materials.</span><span class="go">View specifications</span></span>
       </button>
       <a class="stile" href="/suri-r1/" data-reveal>
-        <div class="im"><img src="r1.jpg" width="900" height="600" alt="" loading="lazy"></div>
-        <div class="tx"><span class="n">03</span><h2>3D Model R1</h2><p>Flat RCC roof. Orbit around the house or walk through it.</p><span class="go">Open 3D model</span></div>
+        <span class="im"><img src="r1.jpg" width="900" height="600" alt="" loading="lazy"></span>
+        <span class="tx"><span class="n">03</span><span class="h">3D Model R1</span><span class="p">Flat RCC roof. Orbit around the house or walk through it.</span><span class="go">Open 3D model</span></span>
       </a>
       <a class="stile" href="/suri-r2/" data-reveal>
-        <div class="im"><img src="r2.jpg" width="900" height="600" alt="" loading="lazy"></div>
-        <div class="tx"><span class="n">04</span><h2>3D Model R2</h2><p>Insulated sheet roof. Orbit around the house or walk through it.</p><span class="go">Open 3D model</span></div>
+        <span class="im"><img src="r2.jpg" width="900" height="600" alt="" loading="lazy"></span>
+        <span class="tx"><span class="n">04</span><span class="h">3D Model R2</span><span class="p">Insulated sheet roof. Orbit around the house or walk through it.</span><span class="go">Open 3D model</span></span>
       </a>
     </div>
   </div>
