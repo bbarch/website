@@ -495,12 +495,16 @@ for (const o of OPEN) {
 
 // sunshade 150 mm thick, projecting 1.0 m, over the north windows, underside at the window head (elevations b, c, d)
 box(108285, 112690, -22777, -21777, HEAD, HEAD + .15, M.extPaint);
-// steps from the living room french door down to the front garden, full width between the canopy fins (elevation a)
-box(105792, 110962, -33457, -33157, 0, .30, M.kota, { floor: true });
-box(105792, 110962, -33757, -33457, 0, .15, M.kota, { floor: true });
-// the same steps from the bedroom 1 and living room french doors on the west, between the canopy fins (elevation b)
-box(105262, 105562, -32933, -25751, 0, .30, M.kota, { floor: true });
-box(104962, 105262, -32933, -25751, 0, .15, M.kota, { floor: true });
+// steps down to the garden from the french doors (elevations a and b), kept within the canopy fins:
+// a 311 mm landing at floor level outside the doors, then two 250 mm treads, the bottom riser flush with the fins' outer face
+box(105792, 110962, -33468, -33157, 0, FFL, M.kota, { floor: true });   // south: landing
+box(105792, 110962, -33718, -33468, 0, .30, M.kota, { floor: true });
+box(105792, 110962, -33968, -33718, 0, .15, M.kota, { floor: true });
+box(105251, 105562, -32933, -25751, 0, FFL, M.kota, { floor: true });   // west: landing
+box(105001, 105251, -32933, -25751, 0, .30, M.kota, { floor: true });
+box(104751, 105001, -32933, -25751, 0, .15, M.kota, { floor: true });
+// brick face to the plinth where the living / porch wall meets the porch steps
+box(110962, 111193, -33157, -32627, 0, FFL, M.brick, { col: true });
 
 // ---------------------------------------------------------------- wet-area wall tiles to 2.13 m
 function wet(r, mat, gaps) {
