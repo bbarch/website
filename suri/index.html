@@ -668,9 +668,9 @@ plane(111954, 115472, -44507, -33157, .009, M.pavers, G.land); plane(114392, 115
     for (let x = 102200; x < 110800 && n < 126; x += 420) { d.position.set(X(x + rnd() * 120), .22, Z(y - 375 + (rnd() - .5) * 200)); d.scale.set(1, .7, 1); d.updateMatrix(); crops.setMatrixAt(n++, d.matrix); } }
   crops.count = n; G.land.add(crops); }
 // lap pool deck (future)
-{ const [x1, y1, x2, y2] = [101719, -33399, 104925, -22635], p = [102320, -32800, 104320, -23235];
-  for (const d of [[x1, x2, y1, p[1]], [x1, x2, p[3], y2], [x1, p[0], p[1], p[3]], [p[2], x2, p[1], p[3]]]) box(...d, 0, .12, M.deck, { g: G.land, floor: true });
-  box(p[0], p[2], p[1], p[3], -.6, -.58, M.poolTile, { g: G.land, cast: false }); plane(p[0], p[2], p[1], p[3], .06, M.water, G.land); }
+{ const [x1, y1, x2, y2] = [101719, -33399, 104751, -22635], p = [102320, -32800, 104320, -23235]; // deck flush with the ground, meeting the bottom step
+  for (const d of [[x1, x2, y1, p[1]], [x1, x2, p[3], y2], [x1, p[0], p[1], p[3]], [p[2], x2, p[1], p[3]]]) box(...d, 0, .012, M.deck, { g: G.land, cast: false });
+  box(p[0], p[2], p[1], p[3], -.6, -.58, M.poolTile, { g: G.land, cast: false }); plane(p[0], p[2], p[1], p[3], .009, M.water, G.land); }
 // service shed (temporary, post-OC) and screen wall
 box(112763, 112993, -19660, -15107, 0, 2.7, M.shed, { g: G.land, col: true }); box(112763, 114572, -19660, -19430, 0, 2.7, M.shed, { g: G.land, col: true });
 box(112713, 115522, -19710, -15107, 2.7, 2.76, M.shedSheet, { g: G.land });
