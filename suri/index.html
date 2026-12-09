@@ -65,7 +65,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <div class="seg pnl" role="group" aria-label="Mode"><button id="mOrbit" class="on">Orbit</button><button id="mWalk">Walk</button></div>
   <select id="view" aria-label="Go to view">
     <optgroup label="Overview">
-      <option value="o:aerial">Aerial</option><option value="o:doll">Dollhouse (roof off)</option><option value="o:plan">Plan from above</option><option value="o:front">Front elevation</option><option value="o:rear">Rear garden view</option><option value="o:street">From the road</option>
+      <option value="o:aerial">Aerial</option><option value="o:doll">Dollhouse (roof off)</option><option value="o:plan">Plan from above</option><option value="o:front">Front elevation</option><option value="o:rear">Rear garden view</option><option value="o:street">From the road</option><option value="o:name">Nameplate at the gate</option>
     </optgroup>
     <optgroup label="Walk to">
       <option value="w:street">Gate</option><option value="w:porch">Porch</option><option value="w:living">Living / dining</option><option value="w:lobby">Lobby</option><option value="w:bed1">Bedroom 1</option><option value="w:bed2">Bedroom 2</option><option value="w:kit">Kitchen</option><option value="w:toilet">Toilet</option>
@@ -660,6 +660,25 @@ function gateLeaf(x0, x1, yA, yB) {
 }
 gateLeaf(112779, 112809, -44617, -43267); gateLeaf(115422, 115452, -44617, -43267);
 
+// nameplate on the road face of the boundary wall beside the gate: 450 mm square corten plate,
+// letters laser-cut through, 30 mm off the wall on hidden spacers with a warm LED panel behind so the letters glow
+await document.fonts.load('700 150px Archivo').catch(() => {});
+{ const N = 512, c = mk(N, N), g = c.getContext('2d');
+  g.fillStyle = '#8b4a26'; g.fillRect(0, 0, N, N);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '60,25,10' : '190,110,60'},${.08 + rnd() * .12})`; const r = 1 + rnd() * 5; g.beginPath(); g.arc(rnd() * N, rnd() * N, r, 0, 7); g.fill(); }
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.font = '700 150px Archivo, Arial, sans-serif'; g.fillText('SURI', N / 2, 250);
+  g.font = '500 92px Archivo, Arial, sans-serif'; g.fillText('A7/11', N / 2, 390);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = ANISO;
+  const cx = X(111950), cy = 1.15, wz = Z(-44717), S = .45;
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(S, S), std({ map: tex, alphaTest: .5, roughness: .75, metalness: .3, side: THREE.DoubleSide }));
+  plate.position.set(cx, cy, wz + .03); plate.castShadow = true; scene.add(plate);
+  const edge = std({ color: '#6e3a1e', roughness: .8, metalness: .3 });
+  for (const [w, h, dx, dy] of [[S, .006, 0, S / 2 - .003], [S, .006, 0, -S / 2 + .003], [.006, S, S / 2 - .003, 0], [.006, S, -S / 2 + .003, 0]]) {
+    const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, .006), edge); e.position.set(cx + dx, cy + dy, wz + .027); scene.add(e); }
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(S - .04, S - .04), new THREE.MeshStandardMaterial({ color: '#fff4de', emissive: '#ffd9a0', emissiveIntensity: .9 }));
+  glow.position.set(cx, cy, wz + .004); scene.add(glow); }
+
 // ---------------------------------------------------------------- landscape and future works (context only)
 plane(101072, 115472, -44507, -15107, .006, M.grass, G.land);
 plane(111954, 115472, -44507, -33157, .009, M.pavers, G.land); plane(114392, 115472, -33157, -22777, .009, M.pavers, G.land);
@@ -723,7 +742,7 @@ const INFO = {
   t1: TOI, t2: TOI,
   store: { t: 'Store', s: '1.57 × 2.52 m', rows: [VT, FIN, CL, ['Door', 'D4 0.75 × 2.40 m, off bedroom 1; ' + DOOR_SPEC]] },
   porch: { t: 'Entrance porch', s: '3.20 × 3.60 m', rows: [['Floor', 'Tiles, to be approved by the client / architect or supplied by the client'], ['Ceiling', 'Underside of the insulated roof sheet'], ['Steps', 'Three steps of 150 mm up to floor level'], ['Entrance', 'D1 1.00 × 2.40 m, ' + DOOR_SPEC]] },
-  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies 102.4 m² · sheet roof', rows: [['Structure', 'RCC frame: 230 × 230 mm columns and plinth beams, or as specified by the structural engineer'], ['Walls', '230 mm brick outside walls, Snowcem or equivalent finish; 115 mm brick walls inside'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', '0.5 mm insulated roofing sheet on MS purlins, twin pitch at about 1:10, concealed behind the brick parapet so it is not seen from the ground'], ['Rainwater', 'Box gutters behind the east and west parapets, outlets through the north parapet, downpipes on the rear wall'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', 'Brick wall 1.65 m above road with 230 × 230 mm piers at 3 m; MS gate about 8 × 6 ft'], ['Driveway', 'Paver blocks on 50 mm sand bed, gate to entrance, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
+  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies 102.4 m² · sheet roof', rows: [['Structure', 'RCC frame: 230 × 230 mm columns and plinth beams, or as specified by the structural engineer'], ['Walls', '230 mm brick outside walls, Snowcem or equivalent finish; 115 mm brick walls inside'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', '0.5 mm insulated roofing sheet on MS purlins, twin pitch at about 1:10, concealed behind the brick parapet so it is not seen from the ground'], ['Rainwater', 'Box gutters behind the east and west parapets, outlets through the north parapet, downpipes on the rear wall'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', 'Brick wall 1.65 m above road with 230 × 230 mm piers at 3 m; MS gate about 8 × 6 ft'], ['Nameplate', 'Corten steel plate 450 × 450 mm on the road face beside the gate, SURI and A7/11 laser-cut through, 30 mm off the wall with a warm LED panel behind'], ['Driveway', 'Paver blocks on 50 mm sand bed, gate to entrance, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
 };
 const info = document.getElementById('info'), infoBody = document.getElementById('infoBody');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -780,12 +799,13 @@ const OV = {
   rear: { p: [C.x - 13, 7, C.z - 17], t: [C.x, 1.6, C.z] },
   street: { p: [X(113400), 1.65, Z(-50500)], t: [X(110200), 2.2, Z(-30000)] },
   front: { p: [X(107300), 2.2, Z(-41500)], t: [X(108400), 2.0, Z(-30500)] },
+  name: { p: [X(111350), 1.45, Z(-46800)], t: [X(111950), 1.15, Z(-44717)] },
 };
 const WV = { street: [114100, -48200, 113000, -33000], porch: [113500, -32450, 110300, -30700], living: [110600, -32650, 105900, -29200], lobby: [110450, -29550, 110450, -25700],
   bed1: [109350, -28450, 105900, -26300], bed2: [113750, -26500, 111700, -23300], kit: [111500, -28550, 114100, -28900], toilet: [108880, -23450, 107750, -25300] };
 let mode = 'orbit', tween = null;
 function fitAspect(v) { // pull back on tall, narrow screens so the whole house fits
-  const t = new THREE.Vector3(...v.t), p = new THREE.Vector3(...v.p), a = camera.aspect, k = a < 1.2 && v !== OV.street ? Math.min(2.1, 1.25 / a) : 1;
+  const t = new THREE.Vector3(...v.t), p = new THREE.Vector3(...v.p), a = camera.aspect, k = a < 1.2 && v !== OV.street && v !== OV.name ? Math.min(2.1, 1.25 / a) : 1;
   return t.clone().add(p.sub(t).multiplyScalar(k));
 }
 const player = { x: 0, z: 0, y: 0, yaw: 0, pitch: 0 }, EYE = 1.6, RAD = .18;
