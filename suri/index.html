@@ -264,6 +264,7 @@ const M = {
   roof: std({ map: grid(1.2, 1.2, 2, 2, '#bcb5a9', '#a39c90', { vary: .02, noise: 14 }), roughness: .95 }),
   concrete: std({ color: '#b9b5ad', roughness: .9 }),
   alu: std({ color: '#36393c', metalness: .55, roughness: .42 }),
+  gi: std({ color: '#3a3e41', metalness: .45, roughness: .5 }),
   glass: std({ color: '#b6cdd4', transparent: true, opacity: .22, roughness: .04, metalness: .2, depthWrite: false, side: THREE.DoubleSide }),
   frosted: std({ color: '#e8eef0', transparent: true, opacity: .94, roughness: .6 }),
   frame: std({ map: planks(.6, 2.4, 1, '#6b4429'), roughness: .5 }),
@@ -438,12 +439,41 @@ const OPEN = [
   { id: 'D5', k: 'door', o: 'h', a: 108412, b: 109162, t: [-25757, -25527], h: 'b', d: 1, mat: 'leafWet' },
   { id: 'D4', k: 'door', o: 'h', a: 105792, b: 106542, t: [-25757, -25527], h: 'a', d: 1 },
 ];
-function panel(R, p0, p1, q, h0, h1, glassMat = M.glass) { // sliding sash: stiles, rails, glass
-  const s = 45, tq = 13;
-  box(...R(p0, p0 + s, q - tq, q + tq), h0, h1, M.alu); box(...R(p1 - s, p1, q - tq, q + tq), h0, h1, M.alu);
-  box(...R(p0, p1, q - tq, q + tq), h0, h0 + .07, M.alu); box(...R(p0, p1, q - tq, q + tq), h1 - .06, h1, M.alu);
-  box(...R(p0 + s, p1 - s, q - 4, q + 4), h0 + .07, h1 - .06, glassMat, { cast: false });
+// Pressed GI steel sections, powder coated (option 1): glazing bars keep each pane to about 1 m² or less.
+// French doors: a pair of side-hung leaves opening out under the canopy, with fixed side lights.
+// Windows: a pair of side-hung casements. Toilets: fixed frosted light below a top-hung ventilator.
+function steelOpening(o, R, a, b, t0, t1, mid, lo) {
+  const S = M.gi, hi = HEAD, fw = 50, q0 = mid - 35, q1 = mid + 35, gl = o.k === 'vent' ? M.frosted : M.glass;
+  const bar = (p0, p1, h) => box(...R(p0, p1, mid - 12, mid + 12), h - .0125, h + .0125, S);
+  const mull = p => box(...R(p - 20, p + 20, q0, q1), lo, hi, S);
+  const pane = (p0, p1, h0, h1) => box(...R(p0, p1, mid - 3, mid + 3), h0, h1, gl, { cast: false });
+  box(...R(a, a + fw, q0, q1), lo, hi, S); box(...R(b - fw, b, q0, q1), lo, hi, S);           // outer frame
+  box(...R(a, b, q0, q1), hi - .05, hi, S); box(...R(a, b, q0, q1), lo, lo + .04, S);
+  const top = hi - .05, bot = lo + .04, thirds = [bot + (top - bot) / 3, bot + 2 * (top - bot) / 3];
+  if (o.k === 'fd') {
+    const W = b - a, pair = W > 2500 ? 1600 : W - 600, side = (W - pair) / 2, pL = a + side, pR = b - side;
+    for (const [s0, s1] of [[a + fw, pL - 20], [pR + 20, b - fw]]) { pane(s0, s1, bot, top); for (const h of thirds) bar(s0, s1, h); colOnly(...R(s0, s1, q0, q1), lo, hi, G.base); }
+    mull(pL); mull(pR);
+    const lw = pair / 2 - 25;                                                                     // leaves open out 90° under the canopy
+    for (const [h0, h1] of [[pL + 20, pL + 65], [pR - 65, pR - 20]]) {
+      const qa = t0 - lw, qb = t0, l0 = lo + .01, l1 = top - .01;
+      box(...R(h0, h1, qa, qa + 45), l0, l1, S); box(...R(h0, h1, qb - 45, qb), l0, l1, S);   // stiles
+      box(...R(h0, h1, qa, qb), l0, l0 + .1, S); box(...R(h0, h1, qa, qb), l1 - .05, l1, S);   // bottom and top rails
+      box(...R(h0 + 19, h1 - 19, qa + 45, qb - 45), l0 + .1, l1 - .05, M.glass, { cast: false });
+      for (const h of thirds) box(...R(h0 + 8, h1 - 8, qa + 45, qb - 45), h - .0125, h + .0125, S);
+      box(...R(h0 - 25, h1 + 25, qa + 60, qa + 75), lo + 1.0, lo + 1.15, M.steel);                // handle
+      colOnly(...R(h0, h1, qa, qb), lo, hi, G.base);
+    }
+  } else if (o.k === 'win') {
+    const c = (a + b) / 2, h = (bot + top) / 2;
+    pane(a + fw, b - fw, bot, top); mull(c);
+    for (const [s0, s1] of [[a + fw, c - 20], [c + 20, b - fw]]) { bar(s0, s1, h); box(...R(s0, s1, mid - 22, mid - 8), bot, bot + .035, S); box(...R(s0, s1, mid - 22, mid - 8), top - .035, top, S); }
+  } else {
+    const tr = top - .45;                                                                         // transom under the top-hung ventilator
+    pane(a + fw, b - fw, bot, top); box(...R(a + fw, b - fw, q0, q1), tr - .02, tr + .02, S); bar(a + fw, b - fw, (bot + tr) / 2);
+  }
 }
+
 for (const o of OPEN) {
   const [t0, t1] = o.t, a = o.a, b = o.b, mid = (t0 + t1) / 2;
   const R = o.o === 'h' ? (p0, p1, q0, q1) => [p0, p1, q0, q1] : (p0, p1, q0, q1) => [q0, q1, p0, p1];
@@ -460,19 +490,7 @@ for (const o of OPEN) {
     box(...R(L[0], L[1], A[0], A[1]), FFL + .012, HEAD - .05, M[o.mat || 'leaf'], { col: true });
     const fe = o.d > 0 ? A[1] - 70 : A[0] + 40; // lever handle near free edge
     box(...R(L[0] - 22, L[1] + 22, fe, fe + 30), FFL + 1.0, FFL + 1.025, M.steel);
-  } else {
-    const fr = (o.k === 'vent' ? 30 : 50);
-    box(...R(a, a + fr, mid - 45, mid + 45), lo, HEAD, M.alu); box(...R(b - fr, b, mid - 45, mid + 45), lo, HEAD, M.alu);
-    box(...R(a, b, mid - 45, mid + 45), HEAD - .05, HEAD, M.alu); box(...R(a, b, mid - 45, mid + 45), lo, lo + .03, M.alu);
-    if (o.k === 'fd') { // two-sash sliding french door (elevation a), one sash slid behind the other, half open
-      const pw = (b - a - 100) / 2 + 25, p1 = b - 50, p0 = p1 - pw;
-      [mid - 15, mid + 15].forEach((q, i) => panel(R, p0 - i * 18, p1 - i * 18, q, lo + .03, HEAD - .05));
-      colOnly(...R(p0 - 40, p1, mid - 45, mid + 45), lo, HEAD, G.base);
-    } else if (o.k === 'win') {
-      const pw = (b - a - 100) / 2 + 25;
-      panel(R, a + 50, a + 50 + pw, mid - 15, lo + .03, HEAD - .05); panel(R, b - 50 - pw, b - 50, mid + 15, lo + .03, HEAD - .05);
-    } else box(...R(a + 30, b - 30, mid - 5, mid + 5), lo + .03, HEAD - .05, M.frosted, { cast: false });
-  }
+  } else steelOpening(o, R, a, b, t0, t1, mid, lo);
 }
 
 // sunshade 150 mm thick, projecting 1.0 m, over the north windows, underside at the window head (elevations b, c, d)
@@ -688,13 +706,14 @@ sunIn.addEventListener('input', () => setSun(+sunIn.value));
 // ---------------------------------------------------------------- room information (from the specification)
 const FIN = ['Walls', 'Plaster and distemper'], CL = ['Ceiling', 'Underside of the insulated roof sheet, sloping from about 3.05 m at the sides to 3.6 m at the centre; MS purlins exposed and painted'], VT = ['Floor', 'Tiles, basic rate Rs 35 per sq ft, to be approved by the client / architect or supplied by the client'];
 const EL = ['Electrical', 'Two wall light points and one fan point; 6A socket points'];
-const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Tiles to 7 ft (2.13 m); distemper above'], ['Fittings', 'Indian-make English WC with seat, wash basin, two taps and one shower, to be approved by the client / architect'], ['Electrical', '16A point for a geyser, light and fan points'], ['Other', 'Window 0.60 × 1.95 m, sill 450 mm, frosted glass, under the north sunshade; flush door 0.75 × 2.40 m, painted, on GI frame']] };
-const OPEN_SPEC = 'GI sheet frames, powder coated to an approved shade, 5 mm float glass';
+const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Tiles to 7 ft (2.13 m); distemper above'], ['Fittings', 'Indian-make English WC with seat, wash basin, two taps and one shower, to be approved by the client / architect'], ['Electrical', '16A point for a geyser, light and fan points'], ['Other', 'Window 0.60 × 1.95 m, sill 450 mm, pressed GI steel: fixed frosted light below a top-hung ventilator, under the north sunshade; flush door 0.75 × 2.40 m, painted, on GI frame']] };
+const OPEN_SPEC = 'pressed GI steel side-hung casements, powder coated to an approved shade, with glazing bars';
+const FD_SPEC = 'pressed GI steel french doors, powder coated: a pair of side-hung leaves opening out under the canopy, fixed side lights, glazing bars keeping each pane to about 1 m², toughened glass in the doors and low panes';
 const DOOR_SPEC = '25 / 32 mm flush doors, painted and finished, on GI frames';
 const INFO = {
-  living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 west 3.07 × 2.40 m and FD3 south 3.37 × 2.40 m two-sash sliding french doors: ' + OPEN_SPEC + '. Main door D1 1.00 × 2.40 m'], ['Steps', 'Three steps of 150 mm down to the garden from FD3 (south) and FD2 (west), across the full width under each canopy'], EL] },
+  living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 west 3.07 × 2.40 m and FD3 south 3.37 × 2.40 m: ' + FD_SPEC + '. Main door D1 1.00 × 2.40 m'], ['Steps', 'Three steps of 150 mm down to the garden from FD3 (south) and FD2 (west), across the full width under each canopy'], EL] },
   lobby: { t: 'Lobby', s: 'Links living, bedrooms and kitchen', rows: [VT, FIN, CL, ['Doors', 'D2 to each bedroom 0.90 × 2.40 m; D3 to kitchen 0.80 × 2.40 m; ' + DOOR_SPEC]] },
-  bed1: { t: 'Bedroom 1', s: '3.87 × 2.97 m', rows: [VT, FIN, CL, ['Openings', 'FD1 west 2.07 × 2.40 m french door under canopy, ' + OPEN_SPEC + ', with three 150 mm steps down to the garden; D2 0.90 × 2.40 m'], ['Off this room', 'Store and attached toilet'], EL] },
+  bed1: { t: 'Bedroom 1', s: '3.87 × 2.97 m', rows: [VT, FIN, CL, ['Openings', 'FD1 west 2.07 × 2.40 m: ' + FD_SPEC + ', with three 150 mm steps down to the garden; D2 0.90 × 2.40 m'], ['Off this room', 'Store and attached toilet'], EL] },
   bed2: { t: 'Bedroom 2', s: '2.97 × 3.82 m', rows: [VT, FIN, CL, ['Openings', 'W2 north window 1.40 × 1.95 m, sill 450 mm, under a 150 mm sunshade, ' + OPEN_SPEC + '; D2 0.90 × 2.40 m'], ['Off this room', 'Attached toilet'], EL] },
   kit: { t: 'Kitchen', s: '2.97 × 2.27 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Ceramic tiles 2 ft high above the counter; distemper elsewhere'], ['Counter', 'L-shaped kitchen counter with sink'], ['Window', 'W1 1.80 × 1.35 m, ' + OPEN_SPEC + ', sill at 1.05 m'], ['Electrical', 'Two 6A points and one 16A point, light and fan points'], ['Not included', 'Modular cabinets, chimney and hob']] },
   t1: TOI, t2: TOI,
