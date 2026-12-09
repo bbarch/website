@@ -296,10 +296,6 @@ function planks(ww, wh, rows, base, o = {}) {
 }
 
 const T = { brick: brickTex() };
-// white Snowcem straight on the brickwork: the red faces show through faintly, the recessed joints keep their relief
-const paintedBrick = (() => { const src = T.brick.map.image, c = mk(src.width, src.height), g = c.getContext('2d');
-  g.drawImage(src, 0, 0); g.fillStyle = 'rgba(242,239,233,.9)'; g.fillRect(0, 0, c.width, c.height); speckle(g, c.width, c.height, 6);
-  return toTex(c, .96, 1.02); })();
 // brick-on-edge course (bricks standing on edge, ends showing: 75 wide x 115 high, 10 mm joints), natural red, no paint;
 // the texture is set so its courses start exactly at the band's foot
 function bockTex(base, courses) {
@@ -337,8 +333,7 @@ function fresnelGlass(m) {
   return m;
 }
 const M = {
-  brick: std({ map: paintedBrick, bumpMap: T.brick.bump, bumpScale: 3.5, roughness: .9 }),   // brick, white Snowcem finish
-  redBrick: std({ map: T.brick.map, bumpMap: T.brick.bump, bumpScale: 3, roughness: .88 }),
+  brick: std({ map: T.brick.map, bumpMap: T.brick.bump, bumpScale: 3, roughness: .88 }),   // exposed brick
   plaster: std({ map: photo(PL, 1.0).map, color: new THREE.Color('#efe9df').multiplyScalar(1 / .92), roughness: .92 }),
   ceiling: std({ color: '#f4f2ee', roughness: .95 }),
   extPaint: psurf(PL, 1.0, '#ebe6dc', { ns: .35 }),
@@ -617,7 +612,7 @@ for (const o of OPEN) {
 
 // sunshade 150 mm thick, projecting 1.0 m, over the north windows, underside at the window head (elevations b, c, d)
 box(108285, 112690, -22777, -21777, HEAD, HEAD + .15, M.extPaint);
-// brick-on-edge bands in natural red, standing 20 mm proud of the painted wall: two courses at door-head level (every head is
+// brick-on-edge bands, standing 20 mm proud of the exposed brick wall: two courses at door-head level (every head is
 // at HEAD, so it runs unbroken round the house, the canopy fins and the porch column) and one course at roof level (+3.50)
 // round the parapets. They echo R1's painted bands.
 { const lintelM = bockTex(HEAD, 2), roofM = bockTex(CEIL, 1);
@@ -960,7 +955,7 @@ const INFO = {
   t1: TOI, t2: TOI,
   store: { t: 'Store', s: '1.57 × 2.52 m', rows: [VT, FIN, CL, ['Door', 'D4 0.75 × 2.40 m, off bedroom 1; ' + DOOR_SPEC]] },
   porch: { t: 'Entrance porch', s: '3.20 × 3.60 m', rows: [['Floor', 'Tiles, to be approved by the client / architect or supplied by the client'], ['Ceiling', 'Underside of the insulated roof sheet'], ['Steps', 'Three steps of 150 mm up to floor level'], ['Entrance', 'D1 1.00 × 2.40 m, ' + DOOR_SPEC]] },
-  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies 102.4 m² · sheet roof', rows: [['Structure', 'RCC frame: 230 × 230 mm columns and plinth beams, or as specified by the structural engineer'], ['Walls', '230 mm brick outside walls finished in white Snowcem (cement paint) applied straight on the brickwork, so the coursing shows through; brick-on-edge bands in natural red brick at door-head level (two courses) and at roof level (one course); 115 mm brick walls inside'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', '0.5 mm insulated roofing sheet on MS purlins, twin pitch at about 1:10, concealed behind the brick parapet so it is not seen from the ground'], ['Rainwater', 'Box gutters behind the south and north parapets, outlets through the east parapet, downpipes on the rear wall'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', 'Brick wall 1.65 m above road with 230 × 230 mm piers at 3 m; MS gate about 8 × 6 ft'], ['Nameplate', 'Corten steel plate 450 × 450 mm on the road face beside the gate, SURI and A7/11 laser-cut through, 30 mm off the wall with a warm LED panel behind'], ['Driveway', 'Paver blocks on 50 mm sand bed, gate to entrance, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
+  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · roof with canopies 102.4 m² · sheet roof', rows: [['Structure', 'RCC frame: 230 × 230 mm columns and plinth beams, or as specified by the structural engineer'], ['Walls', '230 mm brick outside walls, Snowcem or equivalent finish; brick-on-edge bands at door-head level (two courses) and at roof level (one course), 20 mm proud; 115 mm brick walls inside'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', '0.5 mm insulated roofing sheet on MS purlins, twin pitch at about 1:10, concealed behind the brick parapet so it is not seen from the ground'], ['Rainwater', 'Box gutters behind the south and north parapets, outlets through the east parapet, downpipes on the rear wall'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', 'Brick wall 1.65 m above road with 230 × 230 mm piers at 3 m; MS gate about 8 × 6 ft'], ['Nameplate', 'Corten steel plate 450 × 450 mm on the road face beside the gate, SURI and A7/11 laser-cut through, 30 mm off the wall with a warm LED panel behind'], ['Driveway', 'Paver blocks on 50 mm sand bed, gate to entrance, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
 };
 const info = document.getElementById('info'), infoBody = document.getElementById('infoBody');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
