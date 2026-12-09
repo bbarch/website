@@ -146,7 +146,7 @@ body.walk.touch #info{left:auto;right:14px;width:min(300px,calc(100vw - 170px))}
     <li>Double-click (or double-tap) any floor to walk straight there. Click the small site plan to jump to a spot.</li>
     <li><b>Layers</b> lifts the roof, hides furniture and landscape, and moves the sun through the day.</li>
   </ul>
-  <p style="margin:10px 0 0;font-size:13px;color:var(--mute)">Model built from drawings 01/02; room details follow the tender BOQ R2 (9 December 2026): flat RCC roof, plastered and painted outside, aluminium sliding doors and windows. Furniture and landscape are indicative.</p>
+  <p style="margin:10px 0 0;font-size:13px;color:var(--mute)">Model built from drawings 01/02; room details follow the tender BOQ R2 (9 December 2026): flat RCC roof, plastered and painted outside, aluminium casement doors and windows. Furniture and landscape are indicative.</p>
 </div>
 <div id="load">Loading the 3D model…</div>
 
@@ -546,30 +546,39 @@ const OPEN = [
   { id: 'D5', k: 'door', o: 'h', a: 108412, b: 109162, t: [-25757, -25527], h: 'b', d: 1, mat: 'leafWet' },
   { id: 'D4', k: 'door', o: 'h', a: 105792, b: 106542, t: [-25757, -25527], h: 'a', d: 1 },
 ];
-// Powder-coated aluminium, 3-track sliding (BOQ 9.01-9.03): two glass shutters and a mosquito-mesh shutter.
-// French doors are shown with one glass shutter slid across, so the left half is open to walk through.
+// Powder-coated aluminium casement system (Jindal / Hindalco, EPDM gaskets, multipoint locks), drawn to the same pattern as R2:
+// french doors are a pair of side-hung leaves opening out between fixed side lights, glazing bars at thirds; windows are a
+// side-hung pair either side of a mullion with a mid bar; toilet ventilators are top-hung over a fixed frosted light.
+// Sections are a little slimmer than R2's pressed steel.
 function aluOpening(o, R, a, b, t0, t1, mid, lo) {
-  const A = M.alu, hi = HEAD, fw = 55, q0 = mid - 50, q1 = mid + 50;
-  box(...R(a, a + fw, q0, q1), lo, hi, A); box(...R(b - fw, b, q0, q1), lo, hi, A);            // outer frame
-  box(...R(a, b, q0, q1), hi - .055, hi, A); box(...R(a, b, q0, q1), lo, lo + .035, A);
-  const top = hi - .055, bot = lo + .035;
-  if (o.k === 'vent') {                                                                         // top-hung ventilator over a fixed frosted light
-    const tr = top - .32; box(...R(a + fw, b - fw, mid - 3, mid + 3), bot, top, M.frosted, { cast: false });
-    box(...R(a + fw, b - fw, q0, q1), tr - .02, tr + .02, A); colOnly(...R(a, b, q0, q1), lo, hi, G.base); return;
-  }
-  const tr = [mid - 32, mid, mid + 32], half = (b - a - 2 * fw) / 2 + 25;
-  const panel = (p0, p1, qc, mat) => { const q = [qc - 12, qc + 12];
-    box(...R(p0, p0 + 45, ...q), bot, top, A); box(...R(p1 - 45, p1, ...q), bot, top, A);
-    box(...R(p0, p1, ...q), bot, bot + .07, A); box(...R(p0, p1, ...q), top - .05, top, A);
-    box(...R(p0 + 45, p1 - 45, qc - 3, qc + 3), bot + .07, top - .05, mat, { cast: false }); };
-  const L0 = a + fw, L1 = a + fw + half, R0 = b - fw - half, R1 = b - fw;
+  const S = M.alu, hi = HEAD, fw = 45, q0 = mid - 35, q1 = mid + 35, gl = o.k === 'vent' ? M.frosted : M.glass;
+  const bar = (p0, p1, h) => box(...R(p0, p1, mid - 10, mid + 10), h - .011, h + .011, S);
+  const mull = p => box(...R(p - 18, p + 18, q0, q1), lo, hi, S);
+  const pane = (p0, p1, h0, h1) => box(...R(p0, p1, mid - 3, mid + 3), h0, h1, gl, { cast: false });
+  box(...R(a, a + fw, q0, q1), lo, hi, S); box(...R(b - fw, b, q0, q1), lo, hi, S);           // outer frame
+  box(...R(a, b, q0, q1), hi - .05, hi, S); box(...R(a, b, q0, q1), lo, lo + .04, S);
+  const top = hi - .05, bot = lo + .04, thirds = [bot + (top - bot) / 3, bot + 2 * (top - bot) / 3];
   if (o.k === 'fd') {
-    panel(R0, R1, tr[0], M.glass); panel(R0, R1, tr[1], M.glass); panel(R0, R1, tr[2], M.mesh);
-    box(...R(R0 + 8, R0 + 30, tr[0] - 40, tr[0] - 12), lo + .95, lo + 1.15, M.steel);          // pull handle
-    colOnly(...R(R0, b, q0, q1), lo, hi, G.base);
+    const W = b - a, pair = W > 2500 ? 1600 : W - 600, side = (W - pair) / 2, pL = a + side, pR = b - side;
+    for (const [s0, s1] of [[a + fw, pL - 20], [pR + 20, b - fw]]) { pane(s0, s1, bot, top); for (const h of thirds) bar(s0, s1, h); colOnly(...R(s0, s1, q0, q1), lo, hi, G.base); }
+    mull(pL); mull(pR);
+    const lw = pair / 2 - 25;                                                                     // leaves open out 90° under the canopy
+    for (const [h0, h1] of [[pL + 20, pL + 65], [pR - 65, pR - 20]]) {
+      const qa = t0 - lw, qb = t0, l0 = lo + .01, l1 = top - .01;
+      box(...R(h0, h1, qa, qa + 40), l0, l1, S); box(...R(h0, h1, qb - 40, qb), l0, l1, S);   // stiles
+      box(...R(h0, h1, qa, qb), l0, l0 + .1, S); box(...R(h0, h1, qa, qb), l1 - .05, l1, S);   // bottom and top rails
+      box(...R(h0 + 19, h1 - 19, qa + 40, qb - 40), l0 + .1, l1 - .05, M.glass, { cast: false });
+      for (const h of thirds) box(...R(h0 + 10, h1 - 10, qa + 40, qb - 40), h - .011, h + .011, S);
+      box(...R(h0 - 25, h1 + 25, qa + 60, qa + 75), lo + 1.0, lo + 1.15, M.steel);                // handle
+      colOnly(...R(h0, h1, qa, qb), lo, hi, G.base);
+    }
+  } else if (o.k === 'win') {
+    const c = (a + b) / 2, h = (bot + top) / 2;
+    pane(a + fw, b - fw, bot, top); mull(c);
+    for (const [s0, s1] of [[a + fw, c - 20], [c + 20, b - fw]]) { bar(s0, s1, h); box(...R(s0, s1, mid - 22, mid - 8), bot, bot + .035, S); box(...R(s0, s1, mid - 22, mid - 8), top - .035, top, S); }
   } else {
-    panel(L0, L1, tr[0], M.glass); panel(R0, R1, tr[1], M.glass); panel(L0, L1, tr[2], M.mesh);
-    colOnly(...R(a, b, q0, q1), lo, hi, G.base);
+    const tr = top - .45;                                                                         // transom under the top-hung ventilator
+    pane(a + fw, b - fw, bot, top); box(...R(a + fw, b - fw, q0, q1), tr - .02, tr + .02, S); if (tr - bot > .8) bar(a + fw, b - fw, (bot + tr) / 2);
   }
 }
 
@@ -927,8 +936,8 @@ sunIn.addEventListener('input', () => setSun(+sunIn.value));
 const FIN = ['Walls', '12 mm cement plaster 1:6, two coats of wall putty, primer and two coats of acrylic emulsion'], CL = ['Ceiling', '150 mm RCC slab, 3.05 m clear; 6 mm plaster, putty and acrylic emulsion'], VT = ['Floor', '600 × 600 mm double-charge vitrified tiles (basic Rs 45 per sq ft) with 100 mm tile skirting'];
 const EL = ['Electrical', 'Concealed FR-LSH copper wiring with modular switches: light, fan and 6A socket points, LED fittings (basic Rs 600 each), BEE 5-star ceiling fan'];
 const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', '300 × 300 mm non-skid ceramic tiles (basic Rs 35 per sq ft) laid to fall to the floor trap, over polymer cementitious waterproofing with a 48-hour pond test'], ['Walls', '300 × 600 mm glazed ceramic tiles to 2.13 m (7 ft) with epoxy grout; emulsion above'], ['Sanitary', 'Two-piece floor-mounted WC with dual-flush cistern and soft-close seat; 50–55 cm basin on a half pedestal (Hindware / Cera / Parryware)'], ['CP fittings', 'Single-lever basin mixer, exposed wall mixer with 150 mm overhead shower, health faucet and angle valves (Jaquar Continental / Cera / Hindware); accessory set and 600 × 750 mm mirror'], ['Plumbing', 'Concealed CPVC hot and cold lines, uPVC SWR drainage, SS anti-cockroach floor trap'], ['Electrical', '16A point for a water heater (heater supplied by the owner), exhaust fan, light point'], ['Openings', 'Aluminium top-hung ventilator 0.60 × 0.90 m, 5 mm frosted glass with exhaust-fan opening, sill 1.50 m; 35 mm BWP flush door with laminate both faces on a WPC frame, privacy lock']] };
-const OPEN_SPEC = 'powder-coated aluminium 3-track sliding window (Jindal / Hindalco, 1.2 mm wall), 5 mm clear glass and an SS mosquito-mesh shutter; granite sill';
-const FD_SPEC = 'powder-coated aluminium 3-track sliding door (Jindal / Hindalco, 1.2 mm wall): two 6 mm toughened glass shutters and an SS mosquito-mesh shutter';
+const OPEN_SPEC = 'powder-coated aluminium casement window (Jindal / Hindalco system section, 1.2 mm wall, EPDM gaskets, multipoint lock): side-hung pair either side of a mullion, with a glazing bar, 5 mm clear toughened glass, pleated insect screen; granite sill';
+const FD_SPEC = 'powder-coated aluminium casement french door (Jindal / Hindalco system section, 1.4 mm wall, EPDM gaskets, multipoint lock): pair of side-hung leaves opening out, fixed side lights, glazing bars at thirds, 6 mm toughened glass, pleated insect screen';
 const DOOR_SPEC = '30–32 mm BWR solid-core flush door, 1 mm laminate both faces, hardwood lipping, on a WPC frame; SS hinges and mortise lock';
 const STEPS = 'Brick steps, three risers of 150 mm: 30 mm grey Kota stone treads with nosing, risers finished white, under the canopy';
 const INFO = {
