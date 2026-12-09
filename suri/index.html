@@ -642,7 +642,7 @@ box(111902, 112411, -27636, -27128, KC, KC + .02, M.black, { g: G.furn }); // ho
 const VERGE = (() => { const geo = new THREE.PlaneGeometry(500, 500), uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 500, uv.getY(i) * 500);
   const m = new THREE.Mesh(geo, M.verge); m.rotation.x = -Math.PI / 2; m.position.y = -.01; m.receiveShadow = true; scene.add(m); return m; })();
 plane(101072, 115472, -44507, -15107, .004, M.earth);
-plane(80000, 140000, -53500, -46343, .006, M.asphalt);
+plane(80000, 140000, -53500, -46343, .006, M.asphalt); plane(80000, 140000, -46343, -44807, -.008, M.verge); plane(100772, 115772, -44807, -14807, -.008, M.verge); // ground under the satellite cut-out
 for (let x = 82000; x < 140000; x += 6000) plane(x, x + 3000, -50000, -49880, .01, M.white);
 box(80000, 111991, -46343, -46193, 0, .15, M.kerb, { cast: false }); box(116240, 140000, -46343, -46193, 0, .15, M.kerb, { cast: false });
 for (const [cx, phi] of [[111991, -Math.PI / 2], [116240, Math.PI]]) { const k = new THREE.Mesh(new THREE.TorusGeometry(.768, .075, 6, 16, Math.PI / 2), M.kerb); k.rotation.order = 'YXZ'; k.rotation.set(-Math.PI / 2, phi, 0); k.position.set(X(cx), 0, Z(-45575)); scene.add(k); }
@@ -654,14 +654,21 @@ const SAT = (() => {
   const Z0 = 19, TX = 374301, TY = 218965, N = 7, PX = 256 * N, s = 40075016.686 * Math.cos(28.40571 * Math.PI / 180) / 2 ** (Z0 + 8);
   const c = document.createElement('canvas'); c.width = c.height = PX; const g = c.getContext('2d'); g.fillStyle = '#8b8f6e'; g.fillRect(0, 0, PX, PX);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = ANISO;
-  const geo = new THREE.PlaneGeometry(PX * s, PX * s); geo.rotateX(-Math.PI / 2); geo.rotateY(Math.PI / 2);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, color: '#e6e6e6' })); mesh.visible = false; // unlit: the photo carries its own light
+  const mesh = new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ map: tex, color: '#e6e6e6' })); mesh.visible = false; // unlit: the photo carries its own light
   const cu = 803.5 - PX / 2, cv = 858.5 - PX / 2; // plot centre in the mosaic, from the canvas centre
-  mesh.position.set(X(108272) - cv * s, -.004, Z(-29807) + cu * s); scene.add(mesh);
-  const h = PX * s / 2 - 1, ring = new THREE.Shape([[-250, -250], [250, -250], [250, 250], [-250, 250]].map(([a, b]) => new THREE.Vector2(a, b)));
+  const Px = X(108272) - cv * s, Pz = Z(-29807) + cu * s, H = PX * s / 2;
+  // the image is cut out wherever the model has its own ground (plot, verge strip, drawn road), so the two never overlap
+  const V2 = (x, z) => new THREE.Vector2(x, -z); // shape plane -> ground after rotateX(-90°)
+  const sq = new THREE.Shape([V2(Px - H, Pz - H), V2(Px + H, Pz - H), V2(Px + H, Pz + H), V2(Px - H, Pz + H)]);
+  sq.holes.push(new THREE.Path([[80000, -53500], [140000, -53500], [140000, -44807], [115772, -44807], [115772, -14807], [100772, -14807], [100772, -44807], [80000, -44807]].map(([x, y]) => V2(X(x), Z(y)))));
+  const geo = new THREE.ShapeGeometry(sq); geo.rotateX(-Math.PI / 2);
+  { const pos = geo.attributes.position, uv = geo.attributes.uv; // image right = -z (east), image down = +x (south)
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (-(pos.getZ(i) - Pz) / s + PX / 2) / PX, 1 - ((pos.getX(i) - Px) / s + PX / 2) / PX); }
+  mesh.geometry = geo; mesh.position.y = -.004; scene.add(mesh);
+  const h = H, ring = new THREE.Shape([[-250, -250], [250, -250], [250, 250], [-250, 250]].map(([a, b]) => new THREE.Vector2(a, b)));
   ring.holes.push(new THREE.Path([[-h, -h], [-h, h], [h, h], [h, -h]].map(([a, b]) => new THREE.Vector2(a, b))));
   const rg = new THREE.ShapeGeometry(ring); rg.rotateX(-Math.PI / 2);
-  const outer = new THREE.Mesh(rg, M.verge); outer.position.set(mesh.position.x, -.01, mesh.position.z); outer.visible = false; scene.add(outer);
+  const outer = new THREE.Mesh(rg, M.verge); outer.position.set(Px, -.01, Pz); outer.visible = false; scene.add(outer);
   let ok = 0, done = 0;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const im = new Image(); im.crossOrigin = 'anonymous';
     im.onload = () => { g.drawImage(im, i * 256, j * 256); ok++; fin(); }; im.onerror = () => fin();
