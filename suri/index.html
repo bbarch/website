@@ -1,97 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Suri Residence · bbArch</title>
+<title>Suri Residence · bbArch — Babbar &amp; Babbar Architects</title>
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/images/favicons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/favicons/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/apple.css">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-:root{--paper:#f3efe8;--card:#fffdf9;--ink:#1d1b18;--mute:#6a645b;--line:#e0d8cc;--brick:#b0502c;--brick-ink:#9a4322}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:clamp(28px,6vw,64px) clamp(18px,4vw,32px) 40px}
-header{display:grid;gap:6px;margin-bottom:clamp(28px,5vw,48px);padding-left:16px;border-left:4px solid var(--brick)}
-.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:500}
-h1{margin:0;font-size:clamp(34px,6vw,56px);line-height:1.02;font-weight:700;letter-spacing:-.02em}
-.addr{color:var(--mute);font-size:clamp(15px,2vw,17px)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.4vw,24px)}
-@media(max-width:640px){.grid{grid-template-columns:1fr}}
-.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0;transition:transform .2s ease,box-shadow .2s ease,border-color .2s}
-.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 14px 34px rgba(60,40,20,.13);border-color:#d3c7b6;outline:none}
-.card:focus-visible{box-shadow:0 0 0 3px var(--brick)}
-.pic{aspect-ratio:3/2;background:#e8e1d6 center/cover no-repeat;position:relative}
-.pic.wip{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#ece5da 0 14px,#e4dccf 14px 28px)}
-.pic.wip span{font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:var(--card);padding:8px 14px;border-radius:999px;border:1px solid var(--line)}
-.body{display:flex;align-items:center;gap:14px;padding:16px 18px 18px}
-.num{font-size:13px;font-weight:600;color:var(--brick-ink);font-variant-numeric:tabular-nums}
-.txt{flex:1;display:grid;gap:2px}
-.txt b{font-size:19px;font-weight:600;line-height:1.2}
-.txt small{font-size:14px;color:var(--mute)}
-.arr{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--brick-ink);font-size:18px;flex:none;transition:background .2s,color .2s}
-.card:hover .arr{background:var(--brick);color:#fff}
-footer{margin-top:40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:13px}
-footer a{text-decoration:none;font-weight:600;color:var(--ink)}
+/* client page: four tiles in the site's card language (white, hairline, 18px radius, Action Blue links) */
+.suri-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.stile{display:flex;flex-direction:column;background:var(--canvas);border:1px solid var(--hairline);border-radius:18px;overflow:hidden;text-align:left;
+  font:inherit;color:inherit;padding:0;cursor:pointer;transition:box-shadow .3s ease}
+.stile:hover{box-shadow:var(--shadow)}
+.stile .im{aspect-ratio:3/2;overflow:hidden;background:var(--parchment)}
+.stile .im img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.stile:hover .im img{transform:scale(1.03)}
+.stile .im.wip{display:grid;place-items:center;background:var(--parchment)}
+.stile .im.wip span{font:600 21px/1.19 var(--display);letter-spacing:.231px;color:var(--muted-48)}
+.stile .tx{padding:22px 24px 24px;display:flex;flex-direction:column;gap:4px}
+.stile .n{font-size:12px;letter-spacing:-.12px;color:var(--muted-48)}
+.stile h2{font:600 24px/1.17 var(--display);letter-spacing:.2px}
+.stile p{font-size:14px;line-height:1.43;letter-spacing:-.224px;color:var(--muted-80)}
+.stile .go{color:var(--primary);font-size:14px;margin-top:10px}
+.stile .go::after{content:" ›"}
+@media (max-width:640px){.suri-grid{grid-template-columns:1fr}}
 /* viewers */
 dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:none;max-height:none}
-dialog::backdrop{background:rgba(24,20,16,.72);backdrop-filter:blur(3px)}
+dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #dDraw{position:fixed;inset:0;width:100%;height:100%;margin:0}
 #dDraw[open]{display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line)}
-.bar h2{margin:0;font-size:16px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;cursor:pointer;white-space:nowrap}
-.btn.x{width:38px;padding:0;justify-content:center;font-size:20px}
-.view{flex:1;overflow:auto;background:#57504a;-webkit-overflow-scrolling:touch;display:flex}
-.view img{display:block;margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+.vbar{display:flex;align-items:center;gap:14px;height:52px;padding:0 16px;background:rgba(245,245,247,.92);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+.vbar h2{font:600 17px/1.2 var(--display);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbar .hint{font-size:12px;color:var(--muted-48)}
+.vx{width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.08);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;flex:none}
+.view{flex:1;overflow:auto;background:var(--tile-1);-webkit-overflow-scrolling:touch;display:flex}
+.view img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
 .view.zoom img{max-width:none;max-height:none;width:min(2096px,220%);cursor:zoom-out}
-.hint{font-size:12px;color:var(--mute)}
-@media(max-width:640px){.hint,.btn .lbl{display:none}}
-#dSpec{width:min(440px,calc(100% - 32px));border-radius:16px;background:var(--card);padding:28px 26px 24px;text-align:center}
-#dSpec h2{margin:0 0 6px;font-size:22px}
-#dSpec p{margin:0 0 20px;color:var(--mute);font-size:17px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#dSpec{margin:auto;width:min(420px,calc(100% - 32px));border-radius:18px;background:var(--canvas);padding:36px 28px 28px;text-align:center}
+#dSpec h2{font:600 28px/1.14 var(--display);letter-spacing:.196px}
+#dSpec p{color:var(--muted);margin:8px 0 24px}
+@media (max-width:640px){.vbar .hint{display:none} .vbar .pill .pl{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">bbArch · Residence</div>
-    <h1>Suri Residence</h1>
-    <div class="addr">Plot A7/11, Alameda, Sector 73, Gurgaon</div>
-  </header>
+<div class="gnav"><div class="in">
+  <a class="logo" href="/index.html" aria-label="bbArch — Babbar &amp; Babbar Architects home"><svg viewBox="528 1538 3000 1000" aria-hidden="true"><g transform="translate(2048 2048)"><path d="M-1020,490 C-744,490 -520,266 -520,-10 C-520,-286 -744,-510 -1020,-510 L-1520,-510 L-1520,-10 C-1520,266 -1296,490 -1020,490 Z M-720,-10 C-720,156 -854,290 -1020,290 C-1186,290 -1320,156 -1320,-10 C-1320,-176 -1186,-310 -1020,-310 C-854,-310 -720,-176 -720,-10 Z"/><path d="M-20,490 C256,490 480,266 480,-10 C480,-286 256,-510 -20,-510 L-520,-510 L-520,-10 C-520,266 -296,490 -20,490 Z M280,-10 C280,156 146,290 -20,290 C-186,290 -320,156 -320,-10 C-320,-176 -186,-310 -20,-310 C146,-310 280,-176 280,-10 Z"/><path d="M980,-510 C704,-510 480,-286 480,-10 C480,266 704,490 980,490 L1480,490 L1480,-10 C1480,-286 1256,-510 980,-510 Z M680,-10 C680,-176 814,-310 980,-310 C1146,-310 1280,-176 1280,-10 C1280,156 1146,290 980,290 C814,290 680,156 680,-10 Z"/></g></svg></a>
+  <nav aria-label="Primary"><a href="/about.html">About</a><a href="/partners.html" class="opt">Partners</a><a href="/projects.html">Projects</a><a href="/landscape/" class="opt">Landscape</a><a href="/careers.html" class="opt">Careers</a><a href="/contact.html">Contact</a></nav>
+</div></div>
+<div class="subnav"><div class="in">
+  <span class="t">Suri Residence</span>
+  <div class="r"><a href="/projects.html">All projects</a><a class="pill sm" href="/contact.html">Contact us</a></div>
+</div></div>
 
-  <main class="grid">
-    <button class="card" data-open="drawings" aria-haspopup="dialog">
-      <div class="pic" style="background-image:url(drawing-thumb.jpg)"></div>
-      <div class="body"><span class="num">01</span><span class="txt"><b>Drawings</b><small>Site and ground floor plan, as approved</small></span><span class="arr" aria-hidden="true">→</span></div>
-    </button>
-    <button class="card" data-open="specifications" aria-haspopup="dialog">
-      <div class="pic wip"><span>Work in progress</span></div>
-      <div class="body"><span class="num">02</span><span class="txt"><b>Specifications</b><small>Finishes, fittings and materials</small></span><span class="arr" aria-hidden="true">→</span></div>
-    </button>
-    <a class="card" href="/suri-r1/">
-      <div class="pic" style="background-image:url(r1.jpg)"></div>
-      <div class="body"><span class="num">03</span><span class="txt"><b>3D Model R1</b><small>Flat RCC roof · walk through in your browser</small></span><span class="arr" aria-hidden="true">→</span></div>
-    </a>
-    <a class="card" href="/suri-r2/">
-      <div class="pic" style="background-image:url(r2.jpg)"></div>
-      <div class="body"><span class="num">04</span><span class="txt"><b>3D Model R2</b><small>Insulated sheet roof · walk through in your browser</small></span><span class="arr" aria-hidden="true">→</span></div>
-    </a>
-  </main>
+<main>
+<section class="phero">
+  <div class="wrap">
+    <p class="eyebrow" data-reveal>Plot A7/11 · Alameda · Sector 73 · Gurgaon</p>
+    <h1 class="display" data-reveal>Suri <span class="it">Residence.</span></h1>
+    <p class="lead-airy" data-reveal>Drawings, specifications and two 3D models of the house to walk through in your browser.</p>
+  </div>
+</section>
 
-  <footer><span>Prepared for Chraneeta Mann Suri</span><a href="https://www.bbarch.com/">bbArch</a></footer>
-</div>
+<section class="section-pad" style="padding-top:8px">
+  <div class="wrap">
+    <div class="suri-grid">
+      <button class="stile" data-open="drawings" aria-haspopup="dialog" data-reveal>
+        <div class="im"><img src="drawing-thumb.jpg" width="900" height="600" alt=""></div>
+        <div class="tx"><span class="n">01</span><h2>Drawings</h2><p>Site and ground floor plan, as approved.</p><span class="go">View drawing</span></div>
+      </button>
+      <button class="stile" data-open="specifications" aria-haspopup="dialog" data-reveal>
+        <div class="im wip"><span>Work in progress</span></div>
+        <div class="tx"><span class="n">02</span><h2>Specifications</h2><p>Finishes, fittings and materials.</p><span class="go">View specifications</span></div>
+      </button>
+      <a class="stile" href="/suri-r1/" data-reveal>
+        <div class="im"><img src="r1.jpg" width="900" height="600" alt="" loading="lazy"></div>
+        <div class="tx"><span class="n">03</span><h2>3D Model R1</h2><p>Flat RCC roof. Orbit around the house or walk through it.</p><span class="go">Open 3D model</span></div>
+      </a>
+      <a class="stile" href="/suri-r2/" data-reveal>
+        <div class="im"><img src="r2.jpg" width="900" height="600" alt="" loading="lazy"></div>
+        <div class="tx"><span class="n">04</span><h2>3D Model R2</h2><p>Insulated sheet roof. Orbit around the house or walk through it.</p><span class="go">Open 3D model</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot"><div class="in">
+  <p class="note">Babbar &amp; Babbar Architects is an ISO 9001:2008 certified practice of architects, city planners, interior designers and landscape architects based in New Delhi, India.</p>
+  <div class="cols">
+    <div><h5>Practice</h5><a href="/about.html">About</a><a href="/partners.html">Partners</a><a href="/careers.html">Careers</a></div>
+    <div><h5>Work</h5><a href="/projects.html">All projects</a><a href="/projects.html#international">International</a><a href="/landscape/">bbArch Landscape</a></div>
+    <div><h5>Contact</h5><a href="mailto:info@bbarch.net">info@bbarch.net</a><a href="tel:+911144707378">+91 11 4470 7378</a><a href="/contact.html">Write to us</a></div>
+    <div><h5>Elsewhere</h5><a href="https://www.linkedin.com/in/bbarch" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/bbarch.in" target="_blank" rel="noopener">Facebook</a><a href="https://delhiculture.com" target="_blank" rel="noopener">delhiculture.com</a><a href="https://www.ameetbabbar.com" target="_blank" rel="noopener">ameetbabbar.com</a></div>
+  </div>
+  <div class="legal"><span>Copyright © <span data-year>2026</span> bbArch. All rights reserved.</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/access.html">Accessibility</a></span></div>
+</div></footer>
 
 <dialog id="dDraw" aria-labelledby="dDrawT">
-  <div class="bar">
-    <h2 id="dDrawT">Drawings · site and ground floor plan</h2>
+  <div class="vbar">
+    <h2 id="dDrawT">Site and ground floor plan</h2>
     <span class="hint">Click the drawing to zoom</span>
-    <a class="btn" href="Suri_Residence_Approved_Drawing.pdf" download>↓ <span class="lbl">PDF</span></a>
-    <button class="btn x" data-close aria-label="Close">×</button>
+    <a class="pill sm" href="Suri_Residence_Approved_Drawing.pdf" download><span class="pl">Download&nbsp;</span>PDF</a>
+    <button class="vx" data-close aria-label="Close">×</button>
   </div>
   <div class="view" id="view"><img src="approved-drawing.jpg" width="2096" height="2968" alt="Site and ground floor plan of Suri Residence, approved and signed by the client"></div>
 </dialog>
@@ -99,27 +114,26 @@ dialog::backdrop{background:rgba(24,20,16,.72);backdrop-filter:blur(3px)}
 <dialog id="dSpec" aria-labelledby="dSpecT">
   <h2 id="dSpecT">Specifications</h2>
   <p>Work in Progress</p>
-  <button class="btn" data-close>Close</button>
+  <button class="pill" data-close>Close</button>
 </dialog>
 
 <script>
 const D = { drawings: document.getElementById('dDraw'), specifications: document.getElementById('dSpec') };
 const view = document.getElementById('view');
 function show(k) { for (const [n, d] of Object.entries(D)) { if (n === k) { if (!d.open) d.showModal(); } else if (d.open) d.close(); } }
-function route() { show(location.hash.slice(1)); }
-let pushed = false; // opened from this page, so Back (or Close) returns to the cards
+let pushed = false; // opened from this page, so Back (or Close) returns to the tiles
 document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { pushed = true; location.hash = b.dataset.open; }));
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { if (pushed && location.hash) { pushed = false; history.back(); } else Object.values(D).forEach(d => d.open && d.close()); }));
 for (const d of Object.values(D)) {
   d.addEventListener('close', () => { if (location.hash) history.replaceState(null, '', location.pathname); view.classList.remove('zoom'); });
-  d.addEventListener('click', e => { if (e.target === d) d.close(); }); // click on the backdrop
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
 }
 view.querySelector('img').addEventListener('click', e => {
-  const z = view.classList.toggle('zoom');
-  if (z) { const r = e.target.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  if (view.classList.toggle('zoom')) { const r = e.target.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
     requestAnimationFrame(() => { view.scrollLeft = fx * view.scrollWidth - view.clientWidth / 2; view.scrollTop = fy * view.scrollHeight - view.clientHeight / 2; }); }
 });
-addEventListener('hashchange', route); route();
+addEventListener('hashchange', () => show(location.hash.slice(1))); show(location.hash.slice(1));
 </script>
+<script src="/js/apple.js"></script>
 </body>
 </html>
