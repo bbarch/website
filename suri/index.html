@@ -494,7 +494,7 @@ const sheetM = [M.sheet, M.sheet, M.sheet, M.panelUnder, M.sheet, M.sheet];
 hexa(EAVE_W, RIDGE, -33042, -22892, x => under(x), x => under(x) + PT, sheetM, { g: G.roof });
 hexa(RIDGE, EAVE_E, -33042, -22892, x => under(x), x => under(x) + PT, sheetM, { g: G.roof });
 box(RIDGE - 160, RIDGE + 160, -33042, -22892, under(RIDGE) + PT - .01, under(RIDGE) + PT + .03, M.sheet, { g: G.roof }); // ridge cap
-for (const x of [106050, 107250, 108450, 109650, 109877, 110077, 110300, 111500, 112700, 113900]) // Z purlins bearing on gable and cross walls
+for (const x of [106050, 107250, 108450, 109650, 110300, 111500, 112700, 113900]) // Z purlins at about 1.2 m, bearing on gable and cross walls
   box(x - 30, x + 30, -32927, -23007, under(x) - .15, under(x), M.purlin, { g: G.roof });
 for (const [x1, x2] of [[109892, RIDGE], [RIDGE, 110962]]) // MS rafter over the lobby, on the line of the bedroom 1 / living wall
   hexa(x1, x2, -28892, -28792, x => under(x) - .3, x => under(x) - .15, M.purlin, { g: G.roof });
