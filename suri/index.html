@@ -406,7 +406,7 @@ plane(107592, 109162, -25527, -23007, FFL + .003, M.t300); plane(109392, 110962,
 
 // ---------------------------------------------------------------- walls (as drawn)
 const WALLS = [
-  [105562, 108285, -23007, -22777], [108891, 110084, -23007, -22777], [110690, 111388, -23007, -22777], [112792, 114392, -23007, -22777],
+  [105562, 108285, -23007, -22777], [108891, 110084, -23007, -22777], [110690, 111490, -23007, -22777], [112690, 114392, -23007, -22777],
   [105562, 105792, -26207, -23007], [105562, 105792, -29407, -28277], [105562, 105792, -33157, -32477],
   [105792, 106692, -33157, -32927], [110062, 110962, -33157, -32927],
   [110962, 111192, -33157, -30851], [110962, 111192, -29851, -28943], [110962, 111192, -28143, -26657], [110962, 111192, -25757, -25527], [110962, 111192, -24777, -23007],
@@ -427,10 +427,10 @@ const OPEN = [
   { id: 'FD1', k: 'fd', o: 'v', a: -28277, b: -26207, t: [105562, 105792] },
   { id: 'FD2', k: 'fd', o: 'v', a: -32477, b: -29407, t: [105562, 105792] },
   { id: 'FD3', k: 'fd', o: 'h', a: 106692, b: 110062, t: [-33157, -32927] },
-  { id: 'W2', k: 'win', o: 'h', a: 111388, b: 112792, t: [-23007, -22777], sill: .45 }, // bedroom 2 window, elevation c
+  { id: 'W2', k: 'win', o: 'h', a: 111490, b: 112690, t: [-23007, -22777], sill: 1.05 }, // bedroom 2 window 1.20 x 1.35, optimised from elevation c
   { id: 'W1', k: 'win', o: 'h', a: 111751, b: 113551, t: [-29557, -29327], sill: 1.05 },
-  { id: 'V1', k: 'vent', o: 'h', a: 108285, b: 108891, t: [-23007, -22777], sill: .45 }, // tall toilet windows, elevation c
-  { id: 'V1', k: 'vent', o: 'h', a: 110084, b: 110690, t: [-23007, -22777], sill: .45 },
+  { id: 'V1', k: 'vent', o: 'h', a: 108285, b: 108891, t: [-23007, -22777], sill: 1.50 }, // high-level toilet windows 0.60 x 0.90
+  { id: 'V1', k: 'vent', o: 'h', a: 110084, b: 110690, t: [-23007, -22777], sill: 1.50 },
   { id: 'D1', k: 'door', o: 'v', a: -30851, b: -29851, t: [110962, 111192], h: 'b', d: -1, mat: 'leafMain' },
   { id: 'D3', k: 'door', o: 'v', a: -28943, b: -28143, t: [110962, 111192], h: 'a', d: 1 },
   { id: 'D2', k: 'door', o: 'v', a: -26657, b: -25757, t: [110962, 111192], h: 'b', d: 1 },
@@ -470,7 +470,7 @@ function steelOpening(o, R, a, b, t0, t1, mid, lo) {
     for (const [s0, s1] of [[a + fw, c - 20], [c + 20, b - fw]]) { bar(s0, s1, h); box(...R(s0, s1, mid - 22, mid - 8), bot, bot + .035, S); box(...R(s0, s1, mid - 22, mid - 8), top - .035, top, S); }
   } else {
     const tr = top - .45;                                                                         // transom under the top-hung ventilator
-    pane(a + fw, b - fw, bot, top); box(...R(a + fw, b - fw, q0, q1), tr - .02, tr + .02, S); bar(a + fw, b - fw, (bot + tr) / 2);
+    pane(a + fw, b - fw, bot, top); box(...R(a + fw, b - fw, q0, q1), tr - .02, tr + .02, S); if (tr - bot > .8) bar(a + fw, b - fw, (bot + tr) / 2);
   }
 }
 
@@ -494,7 +494,7 @@ for (const o of OPEN) {
 }
 
 // sunshade 150 mm thick, projecting 1.0 m, over the north windows, underside at the window head (elevations b, c, d)
-box(108285, 112798, -22777, -21777, HEAD, HEAD + .15, M.extPaint);
+box(108285, 112690, -22777, -21777, HEAD, HEAD + .15, M.extPaint);
 // steps from the living room french door down to the front garden, full width between the canopy fins (elevation a)
 box(105792, 110962, -33457, -33157, 0, .30, M.kota, { floor: true });
 box(105792, 110962, -33757, -33457, 0, .15, M.kota, { floor: true });
@@ -509,8 +509,8 @@ function wet(r, mat, gaps) {
   for (const k in S) { const s = S[k], seg = (p0, p1, h0, h1) => { if (p1 - p0 > 1) box(...(s.h ? [p0, p1, ...s.q] : [...s.q, p0, p1]), h0, h1, mat, { cast: false }); };
     let cur = s.p[0]; for (const [g0, g1, sill] of (gaps[k] || [])) { seg(cur, g0, FFL, top); if (sill) seg(g0, g1, FFL, FFL + sill); cur = g1; } seg(cur, s.p[1], FFL, top); }
 }
-wet(ROOMS.t1, M.wallT, { N: [[108285, 108891, .45]], S: [[108412, 109162, 0]] });
-wet(ROOMS.t2, M.wallT, { N: [[110084, 110690, .45]], E: [[-25527, -24777, 0]] });
+wet(ROOMS.t1, M.wallT, { N: [[108285, 108891, 1.50]], S: [[108412, 109162, 0]] });
+wet(ROOMS.t2, M.wallT, { N: [[110084, 110690, 1.50]], E: [[-25527, -24777, 0]] });
 
 // ---------------------------------------------------------------- roof: insulated sheet on MS purlins, concealed behind parapets
 // Twin pitch at 1:10, ridge north-south on the centre line; box gutters behind the east and west parapets.
@@ -706,7 +706,7 @@ sunIn.addEventListener('input', () => setSun(+sunIn.value));
 // ---------------------------------------------------------------- room information (from the specification)
 const FIN = ['Walls', 'Plaster and distemper'], CL = ['Ceiling', 'Underside of the insulated roof sheet, sloping from about 3.05 m at the sides to 3.6 m at the centre; MS purlins exposed and painted'], VT = ['Floor', 'Tiles, basic rate Rs 35 per sq ft, to be approved by the client / architect or supplied by the client'];
 const EL = ['Electrical', 'Two wall light points and one fan point; 6A socket points'];
-const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Tiles to 7 ft (2.13 m); distemper above'], ['Fittings', 'Indian-make English WC with seat, wash basin, two taps and one shower, to be approved by the client / architect'], ['Electrical', '16A point for a geyser, light and fan points'], ['Other', 'Window 0.60 × 1.95 m, sill 450 mm, pressed GI steel: fixed frosted light below a top-hung ventilator, under the north sunshade; flush door 0.75 × 2.40 m, painted, on GI frame']] };
+const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Tiles to 7 ft (2.13 m); distemper above'], ['Fittings', 'Indian-make English WC with seat, wash basin, two taps and one shower, to be approved by the client / architect'], ['Electrical', '16A point for a geyser, light and fan points'], ['Other', 'High-level window 0.60 × 0.90 m, sill 1.50 m, pressed GI steel: fixed frosted light below a top-hung ventilator, under the north sunshade; flush door 0.75 × 2.40 m, painted, on GI frame']] };
 const OPEN_SPEC = 'pressed GI steel side-hung casements, powder coated to an approved shade, with glazing bars';
 const FD_SPEC = 'pressed GI steel french doors, powder coated: a pair of side-hung leaves opening out under the canopy, fixed side lights, glazing bars keeping each pane to about 1 m², toughened glass in the doors and low panes';
 const DOOR_SPEC = '25 / 32 mm flush doors, painted and finished, on GI frames';
@@ -714,7 +714,7 @@ const INFO = {
   living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 west 3.07 × 2.40 m and FD3 south 3.37 × 2.40 m: ' + FD_SPEC + '. Main door D1 1.00 × 2.40 m'], ['Steps', 'Three steps of 150 mm down to the garden from FD3 (south) and FD2 (west), across the full width under each canopy'], EL] },
   lobby: { t: 'Lobby', s: 'Links living, bedrooms and kitchen', rows: [VT, FIN, CL, ['Doors', 'D2 to each bedroom 0.90 × 2.40 m; D3 to kitchen 0.80 × 2.40 m; ' + DOOR_SPEC]] },
   bed1: { t: 'Bedroom 1', s: '3.87 × 2.97 m', rows: [VT, FIN, CL, ['Openings', 'FD1 west 2.07 × 2.40 m: ' + FD_SPEC + ', with three 150 mm steps down to the garden; D2 0.90 × 2.40 m'], ['Off this room', 'Store and attached toilet'], EL] },
-  bed2: { t: 'Bedroom 2', s: '2.97 × 3.82 m', rows: [VT, FIN, CL, ['Openings', 'W2 north window 1.40 × 1.95 m, sill 450 mm, under a 150 mm sunshade, ' + OPEN_SPEC + '; D2 0.90 × 2.40 m'], ['Off this room', 'Attached toilet'], EL] },
+  bed2: { t: 'Bedroom 2', s: '2.97 × 3.82 m', rows: [VT, FIN, CL, ['Openings', 'W2 north window 1.20 × 1.35 m, sill 1.05 m, under a 150 mm sunshade, ' + OPEN_SPEC + '; D2 0.90 × 2.40 m'], ['Off this room', 'Attached toilet'], EL] },
   kit: { t: 'Kitchen', s: '2.97 × 2.27 m', rows: [['Floor', 'Non-slip tiles, to be approved by the client / architect or supplied by the client'], ['Walls', 'Ceramic tiles 2 ft high above the counter; distemper elsewhere'], ['Counter', 'L-shaped kitchen counter with sink'], ['Window', 'W1 1.80 × 1.35 m, ' + OPEN_SPEC + ', sill at 1.05 m'], ['Electrical', 'Two 6A points and one 16A point, light and fan points'], ['Not included', 'Modular cabinets, chimney and hob']] },
   t1: TOI, t2: TOI,
   store: { t: 'Store', s: '1.57 × 2.52 m', rows: [VT, FIN, CL, ['Door', 'D4 0.75 × 2.40 m, off bedroom 1; ' + DOOR_SPEC]] },
