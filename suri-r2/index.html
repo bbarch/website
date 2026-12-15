@@ -40,8 +40,8 @@ button,select{font:inherit;color:inherit}
 #opt{position:fixed;left:392px;top:14px;z-index:2}
 #opt a{display:flex;align-items:center;padding:0 14px;height:38px;border-radius:7px;font-weight:500;color:inherit;text-decoration:none;white-space:nowrap}
 #opt a.on{background:var(--brick);color:#fff}#opt a.home{border-right:1px solid var(--line);border-radius:7px 0 0 7px;margin-right:2px}#opt a:not(.on):hover{background:rgba(0,0,0,.06)}
-@media(max-width:1320px){#opt{left:14px;top:162px}}
-@media(max-width:700px){#opt{top:auto;left:14px;right:auto;top:100px}#opt a{height:32px;padding:0 8px;font-size:14px}#opt .t{display:none}}
+@media(max-width:1460px){#opt{left:14px;top:162px}}
+@media(max-width:700px){#opt{top:auto;left:14px;right:auto;top:100px}#opt a{height:32px;padding:0 10px;font-size:14px}#opt .t,#opt .d{display:none}}
 
 .seg button,.btn{border:0;background:transparent;padding:0 14px;height:38px;border-radius:7px;cursor:pointer;font-weight:500}
 .seg button.on{background:var(--brick);color:#fff}
@@ -100,7 +100,11 @@ body.walk.touch #info{left:auto;right:14px;width:min(300px,calc(100vw - 170px))}
   <div class="facts"><span><b>91.7 m²</b> covered</span><span>Floor <b>+450</b> above road</span><span>Clear height <b>3.05–3.6 m</b></span></div>
 </header>
 
-<nav id="opt" class="seg pnl" aria-label="Design option"><a href="/suri/" class="home" aria-label="Home: Suri Residence">⌂<span class="t">&nbsp;Home</span></a><a href="/suri-r1/">R1 · Flat RCC roof</a><a href="/suri-r2/" class="on" aria-current="page">R2 · Sheet roof</a></nav>
+<nav id="opt" class="seg pnl" aria-label="Design option"><a href="/suri/" class="home" aria-label="Home: Suri Residence">⌂<span class="t">&nbsp;Home</span></a><a href="/suri-r1/">R1<span class="d"> · Flat RCC roof</span></a><a href="/suri-r2/" class="on" aria-current="page">R2<span class="d"> · Sheet roof</span></a><a href="/suri-r3/">R3<span class="d"> · Client comments</span></a></nav>
+<script>{ const o = document.getElementById('opt'), t = document.getElementById('title'); // keep the switcher just under the title card wherever it wraps
+  const place = () => { o.style.top = innerWidth <= 1460 ? Math.ceil(t.getBoundingClientRect().bottom + 8) + 'px' : ''; };
+  place(); addEventListener('resize', place); if (document.fonts) document.fonts.ready.then(place); }</script>
+
 <nav id="bar">
   <div class="seg pnl" role="group" aria-label="Mode"><button id="mOrbit" class="on">Orbit</button><button id="mWalk">Walk</button></div>
   <select id="view" aria-label="Go to view">
