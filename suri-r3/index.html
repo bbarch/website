@@ -150,7 +150,7 @@ body.walk.touch #info{left:auto;right:14px;width:min(300px,calc(100vw - 170px))}
     <li>Double-click (or double-tap) any floor to walk straight there. Click the small site plan to jump to a spot.</li>
     <li><b>Layers</b> lifts the roof, hides furniture and landscape, and moves the sun through the day.</li>
   </ul>
-  <p style="margin:10px 0 0;font-size:13px;color:var(--mute)">Model built from drawings 01/02; R3 answers the client's comments of December 2026: exposed brick, flat RCC roof with exposed concrete ceilings, larger black steel grid doors and windows, a verandah with a pergola and concrete bench, a skylight and display niches in the living room. Room details otherwise follow the tender BOQ R2. Furniture and landscape are indicative.</p>
+  <p style="margin:10px 0 0;font-size:13px;color:var(--mute)">Model built from drawings 01/02; R3 answers the client's comments of December 2026: exposed brick, flat RCC roof with exposed concrete ceilings, larger black steel grid doors and windows, a front porch with a concrete bench, a skylight and display niches in the living room. Room details otherwise follow the tender BOQ R2. Furniture and landscape are indicative.</p>
 </div>
 <div id="load">Loading the 3D model…</div>
 
@@ -573,7 +573,8 @@ for (const w of WINGS) box(...w, 0, CEIL - .02, wallFace, { col: true });
 box(114087, 114397, -33162, -32852, 0, CEIL, M.brick, { col: true }); // porch pier, exposed brick
 
 // ---------------------------------------------------------------- openings
-const TOP = CEIL - .25; // head of the tall openings: 2.80 m above the floor, a 250 mm lintel under the slab
+const TOP = CEIL - .25;
+const _lint = {}; const LINTEL = base => _lint[base] || (_lint[base] = bockTex(base, 2)); // brick-on-edge lintel facing, courses aligned to the head // head of the tall openings: 2.80 m above the floor, a 250 mm lintel under the slab
 const OPEN = [
   { id: 'FD1', k: 'fd', o: 'v', a: -28277, b: -26207, t: [105562, 105792], top: TOP },
   { id: 'FD2', k: 'fd', o: 'v', a: -32627, b: -29207, t: [105562, 105792], top: TOP },    // living, widened to 3.42 m
@@ -642,7 +643,10 @@ function aluOpening(o, R, a, b, t0, t1, mid, lo) {
 for (const o of OPEN) {
   const [t0, t1] = o.t, a = o.a, b = o.b, mid = (t0 + t1) / 2;
   const R = o.o === 'h' ? (p0, p1, q0, q1) => [p0, p1, q0, q1] : (p0, p1, q0, q1) => [q0, q1, p0, p1];
-  box(...R(a, b, t0, t1), o.top || HEAD, CEIL, wallFace); // RCC lintel
+  { const lt = o.top || HEAD, lm = LINTEL(lt), lf = (fi, bb) => { if (fi === 2 || fi === 3) return M.plaster;    // RCC lintel, faced outside
+      const mx = (bb.x1 + bb.x2) / 2, my = (bb.y1 + bb.y2) / 2, q = fi === 0 ? [bb.x2 + 40, my] : fi === 1 ? [bb.x1 - 40, my] : fi === 4 ? [mx, bb.y1 - 40] : [mx, bb.y2 + 40];
+      return surf(q[0], q[1]) === 'out' ? lm : wallFace(fi, bb); };                                   // with two brick-on-edge courses
+    box(...R(a, b, t0, t1), lt, Math.min(CEIL, lt + .25), lf); if (lt + .25 < CEIL) box(...R(a, b, t0, t1), lt + .25, CEIL, wallFace); }
   if (o.sill) {
     box(...R(a, b, t0, t1), FFL, FFL + o.sill - .018, wallFace, { col: true });
     box(...R(a, b, t0 - 30, t1 + 30), FFL + o.sill - .018, FFL + o.sill, M.granite, { col: true });
@@ -691,8 +695,9 @@ const TER = SLAB + .10, PAR = SLAB + .50;
 const under = () => CEIL; // flat soffit: fans and lights hang from it
 const slabM = [M.concrete, M.concrete, M.roof, M.ceiling, M.concrete, M.concrete];
 const SKY = [106800, 109900, -29857, -29057];
-for (const r of [[105562, 114392, -33157, SKY[2]], [105562, 114392, SKY[3], -22777], [105562, SKY[0], SKY[2], SKY[3]], [SKY[1], 114392, SKY[2], SKY[3]], [104751, 105562, -33157, -25527]]) {
-  box(...r, CEIL, SLAB, slabM, { g: G.roof });
+const EDGE = bockTex(CEIL, 2), edgeM = [EDGE, EDGE, M.roof, M.ceiling, EDGE, EDGE];   // canopy slab edge + upstand: two brick-on-edge courses
+for (const r of [[105562, 114392, -33157, SKY[2]], [105562, 114392, SKY[3], -22777], [105562, SKY[0], SKY[2], SKY[3]], [SKY[1], 114392, SKY[2], SKY[3]], [104751, 105562, -33157, -25527], [105562, 111192, -34957, -33157]]) {
+  box(...r, CEIL, SLAB, r[0] === 104751 || r[3] === -33157 ? edgeM : slabM, { g: G.roof });
   box(r[0] + 20, r[1] - 20, r[2] + 20, r[3] - 20, SLAB, TER, M.roof, { g: G.roof, cast: false });
 }
 { const [x0, x1, y0, y1] = SKY, k = 150, kt = TER + .3;                                     // skylight kerb, frame and glass
@@ -705,16 +710,18 @@ for (const w of [[105562, 114392, -23007, -22777], [114162, 114392, -33157, -230
   box(...w, SLAB, PAR, M.brick, { g: G.roof });
   box(w[0] - 20, w[1] + 20, w[2] - 20, w[3] + 20, PAR, PAR + .05, M.coping, { g: G.roof, bev: .008 });
 }
-// brick-on-edge band at slab level on the outer faces, 20 mm proud
-{ const bandM = bockTex(CEIL, 1);
+// brick-on-edge band at slab level on the outer faces, two courses (covers the slab edge), 20 mm proud
+{ const bandM = EDGE;
   for (const r of [[105562, 114392, -22777, -22777], [105562, 114392, -33157, -33157], [114392, 114392, -33157, -22777], [105562, 105562, -33157, -22777]])
-    box(r[0] - 20, r[1] + 20, r[2] - 20, r[3] + 20, CEIL, CEIL + .125, bandM, { g: G.roof, cast: false }); }
-// porch: exposed concrete beams under the slab along its open front and side
-box(111192, 114392, -33157, -32927, CEIL - .3, CEIL, M.concrete, { g: G.roof }); box(114162, 114392, -32927, -29557, CEIL - .3, CEIL, M.concrete, { g: G.roof });
-// side canopy: thin slab with a 100 mm upstand on its free edges
-for (const r of [[104751, 104851, -33157, -25527], [104851, 105562, -33157, -33057], [104851, 105562, -25627, -25527]]) box(...r, SLAB, SLAB + .1, M.concrete, { g: G.roof });
-// rainwater: two khurras and downpipes, at the south-west corner beside the verandah and in the corner of the side canopy
-for (const [x, y, ox, oy] of [[105627, -33222, 0, -1], [105497, -25337, -1, 0]]) {
+    box(r[0] - 20, r[1] + 20, r[2] - 20, r[3] + 20, CEIL, CEIL + .25, bandM, { g: G.roof, cast: false }); }
+// porch: beams under the slab along its open front and side, faced in two brick-on-edge courses
+{ const PB = bockTex(CEIL - .25, 2), pm = [PB, PB, M.ceiling, M.ceiling, PB, PB];
+  box(111192, 114392, -33157, -32927, CEIL - .25, CEIL, pm, { g: G.roof }); box(114162, 114392, -32927, -29557, CEIL - .25, CEIL, pm, { g: G.roof }); }
+// side canopy and front porch: thin slabs with a 100 mm upstand on their free edges, all faced in brick-on-edge
+for (const r of [[104751, 104851, -33157, -25527], [104851, 105562, -33157, -33057], [104851, 105562, -25627, -25527],
+  [105562, 111192, -34957, -34857], [105562, 105662, -34857, -33157], [111092, 111192, -34857, -33157]]) box(...r, SLAB, SLAB + .1, edgeM, { g: G.roof });
+// rainwater: two khurras and downpipes, in the corners where the front porch and the side canopy meet, and at the side canopy's far end
+for (const [x, y, ox, oy] of [[105497, -33222, -1, 0], [105497, -25337, -1, 0]]) {
   cyl(x, y, .055, 0, SLAB + .02, M.pipe, G.roof, 14);
   box(x - 70 + ox * 30, x + 70 + ox * 30, y - 70 + oy * 30, y + 70 + oy * 30, SLAB - .02, SLAB + .1, M.pipe, { g: G.roof });
 }
@@ -734,20 +741,16 @@ for (const [x, y, ox, oy] of [[105627, -33222, 0, -1], [105497, -25337, -1, 0]])
       else if (r < .8) cyl(xa + 120 + rnd() * (bw - 240), (y0 + y1) / 2 - 10, .05 + rnd() * .04, FFL + h, FFL + h + .14 + rnd() * .14, [M.concrete, M.black, M.ceramic][Math.floor(rnd() * 3)], G.furn, 20); }
   } }
 
-// ---------------------------------------------------------------- verandah (client comment: outdoor sitting with a built-in bench)
-// 2.4 m deep brick-edged deck at floor level along the living room, Kota stone floor, under a black steel pergola of 50 x 100
-// slats at 200 mm; a low brick wall on the west end carries a cast concrete bench; brick steps down to the lawn.
-{ const D0 = -33157, D1 = -35557, PH = TOP + .2;
-  box(105562, 111192, D1, D0, 0, FFL, [M.brick, M.brick, M.tread, M.brick, M.brick, M.brick], { floor: true });
-  box(106400, 111192, D1 - 250, D1, 0, .30, stepM, { floor: true, bev: .012 }); box(106400, 111192, D1 - 500, D1 - 250, 0, .15, stepM, { floor: true, bev: .012 });
-  box(105562, 105792, D1, D0, 0, FFL + .9, M.brick, { col: true }); box(105542, 105812, D1 - 20, D0, FFL + .9, FFL + .95, M.coping, { bev: .008 });
-  box(105792, 106242, D1 + 200, D0 - 400, FFL + .38, FFL + .45, M.concrete, { bev: .01 });             // cast concrete bench, cantilevered from the wall
-  colOnly(105792, 106242, D1 + 200, D0 - 400, FFL, FFL + .45, G.base);
-  for (const x of [105612, 111042]) { box(x, x + 100, D1 + 30, D1 + 130, 0, PH, M.pergola, { col: true }); }
-  box(105562, 111192, D1 + 30, D1 + 130, PH - .2, PH, M.pergola);                          // front beam
-  box(105562, 105662, D1 + 30, D0, PH - .2, PH, M.pergola); box(111092, 111192, D1 + 30, D0, PH - .2, PH, M.pergola);
-  box(105562, 111192, D0 - 100, D0, PH - .2, PH, M.pergola);                               // ledger on the wall
-  for (let x = 105700; x < 111150; x += 200) box(x, x + 50, D1 + 30, D0 - 10, PH, PH + .1, M.pergola);
+// ---------------------------------------------------------------- front porch (client comment: outdoor sitting with a built-in bench)
+// Same language as the side canopy: a thin concrete slab carried on two brick side walls, the steps within them. 1.8 m deep:
+// a 1.3 m deck at floor level (Kota stone) with a cast concrete bench on the west wall, then two brick steps to the lawn,
+// the lowest in line with the walls' outer ends.
+{ const D0 = -33157, D1 = -34957;
+  box(105792, 110962, -34457, D0, 0, FFL, [M.brick, M.brick, M.tread, M.brick, M.brick, M.brick], { floor: true });
+  box(105792, 110962, -34707, -34457, 0, .30, stepM, { floor: true, bev: .012 }); box(105792, 110962, D1, -34707, 0, .15, stepM, { floor: true, bev: .012 });
+  for (const x of [105562, 110962]) box(x, x + 230, D1, D0, 0, CEIL - .02, wallFace, { col: true });          // brick side walls
+  box(105792, 106242, -34257, -33357, FFL + .38, FFL + .45, M.concrete, { bev: .01 });                    // cast concrete bench on the west wall
+  colOnly(105792, 106242, -34257, -33357, FFL, FFL + .45, G.base);
 }
 
 // 1000 litre triple-layer tank (white) sitting on the roof slab over the toilets, close to the wet walls
@@ -1023,7 +1026,7 @@ const FD_SPEC = 'black pressed GI steel french door, 2.80 m tall: pair of side-h
 const DOOR_SPEC = '30–32 mm BWR solid-core flush door, 1 mm laminate both faces, hardwood lipping, on a WPC frame; SS hinges and mortise lock';
 const STEPS = 'Exposed brick steps, three risers of 150 mm, brick-on-edge treads';
 const INFO = {
-  living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 north 3.42 × 2.80 m and FD3 west 4.47 × 2.80 m onto the verandah: ' + FD_SPEC], ['Skylight', 'Glazed skylight 3.10 × 0.80 m over the display wall: laminated toughened glass on a black steel frame, on a 300 mm concrete kerb above the roof'], ['Display wall', 'Built-in niches on the wall to bedroom 1: four bays in a 150 mm lime-washed build-out, exposed brick backs, oak shelves, closed plinth'], ['Main door', 'D1 1.00 × 2.40 m: 35 mm BWP flush door with laminate on a hardwood (Meranti / Sal) frame; mortise lock with cylinder, door viewer'], ['Steps', STEPS + ', down from the verandah and from FD2 (north)'], EL, ['AC', 'AC power point with isolator and drain sleeve']] },
+  living: { t: 'Living / dining', s: '5.17 × 3.97 m', rows: [VT, FIN, CL, ['Openings', 'FD2 north 3.42 × 2.80 m and FD3 west 4.47 × 2.80 m onto the front porch: ' + FD_SPEC], ['Skylight', 'Glazed skylight 3.10 × 0.80 m over the display wall: laminated toughened glass on a black steel frame, on a 300 mm concrete kerb above the roof'], ['Display wall', 'Built-in niches on the wall to bedroom 1: four bays in a 150 mm lime-washed build-out, exposed brick backs, oak shelves, closed plinth'], ['Main door', 'D1 1.00 × 2.40 m: 35 mm BWP flush door with laminate on a hardwood (Meranti / Sal) frame; mortise lock with cylinder, door viewer'], ['Steps', STEPS + ', down from the front porch and from FD2 (north)'], EL, ['AC', 'AC power point with isolator and drain sleeve']] },
   lobby: { t: 'Lobby', s: 'Links living, bedrooms and kitchen', rows: [VT, FIN, CL, ['Doors', 'D2 to each bedroom 0.90 × 2.40 m; D3 to kitchen 0.80 × 2.40 m; ' + DOOR_SPEC]] },
   bed1: { t: 'Bedroom 1', s: '3.87 × 2.97 m', rows: [VT, FIN, CL, ['Openings', 'FD1 north 2.07 × 2.80 m: ' + FD_SPEC + ', with steps down to the garden; D2 0.90 × 2.40 m'], ['Off this room', 'Store and attached toilet'], EL, ['AC', 'AC power point with isolator and drain sleeve']] },
   bed2: { t: 'Bedroom 2', s: '2.97 × 3.82 m', rows: [VT, FIN, CL, ['Openings', 'W2 east, floor to ceiling, 1.80 × 2.80 m over the rear garden: ' + OPEN_SPEC + ', fixed lower panes to 900 mm; blinds by the owner; D2 0.90 × 2.40 m'], ['Off this room', 'Attached toilet'], EL, ['AC', 'AC power point with isolator and drain sleeve']] },
@@ -1031,7 +1034,7 @@ const INFO = {
   t1: TOI, t2: TOI,
   store: { t: 'Store', s: '1.57 × 2.52 m', rows: [VT, FIN, CL, ['Door', 'D4 0.75 × 2.40 m, off bedroom 1; ' + DOOR_SPEC]] },
   porch: { t: 'Entrance porch', s: '3.20 × 3.60 m', rows: [['Floor', '600 × 600 mm matt anti-skid outdoor vitrified tiles'], ['Ceiling', 'Exposed concrete slab, with exposed concrete beams along the open sides; brick pier at the corner'], ['Steps', STEPS], ['Entrance', 'D1 1.00 × 2.40 m main door, 35 mm BWP flush door on a hardwood frame']] },
-  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · verandah 13.5 m² under a pergola · flat RCC roof', rows: [['Structure', 'RCC frame in M20: isolated footings, tie and plinth beams, columns and roof beams; Fe500D TMT bars; as per the structural design'], ['Walls', '230 mm brick in CM 1:6, fair-faced exposed brick outside with raked joints and a clear water-repellent sealer; brick-on-edge band at slab level'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m'], ['Roof', '150 mm RCC slab over the house and porch, exposed concrete underneath; brickbat coba laid to falls (average 100 mm) with a 20 mm finishing coat; 500 mm exposed brick parapet with precast concrete coping all round; thin concrete canopy over the north doors; skylight over the living room'], ['Verandah', '2.4 m deep along the living room at floor level: Kota stone floor on a brick-edged plinth, black steel pergola (50 × 100 slats at 200 mm) on two posts, low brick wall with a cast concrete bench, brick steps to the lawn'], ['Rainwater', 'Two khurras with gratings and 110 mm uPVC downpipes on the west side; the terrace is laid to fall to them'], ['Water', '1000 litre triple-layer tank, white, on the roof slab over the toilets; supply line from the society connection'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', '115 mm brick wall 1.65 m above road with 230 mm piers at 3 m, on a brick retaining wall from natural ground; plastered and Snowcem painted both faces, with coping'], ['Gate', 'MS gate about 2.7 × 1.8 m with pillars, primer and two coats of enamel'], ['Nameplate', 'Corten steel plate 450 × 450 mm on the road face beside the gate, SURI and A7/11 laser-cut through, 30 mm off the wall with a warm LED panel behind (proposed; not in the tender BOQ)'], ['Driveway', '80 mm interlocking pavers (M35) on 50 mm sand over 150 mm GSB, precast kerb edging, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
+  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · front porch 9.3 m² · flat RCC roof', rows: [['Structure', 'RCC frame in M20: isolated footings, tie and plinth beams, columns and roof beams; Fe500D TMT bars; as per the structural design'], ['Walls', '230 mm brick in CM 1:6, fair-faced exposed brick outside with raked joints and a clear water-repellent sealer; brick-on-edge band at slab level'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m'], ['Roof', '150 mm RCC slab over the house and porch, exposed concrete underneath; brickbat coba laid to falls (average 100 mm) with a 20 mm finishing coat; 500 mm exposed brick parapet with precast concrete coping all round; thin concrete canopies over the north doors and the front porch; skylight over the living room'], ['Front porch', '1.8 m deep along the living room, in the same language as the side canopy: thin RCC slab on two brick side walls, Kota stone deck at floor level with a cast concrete bench on the west wall, brick steps within the walls'], ['Lintels and edges', 'Lintels over the outside openings, the porch beams and the canopy edges faced in two courses of brick-on-edge; a two-course brick-on-edge band at roof level'], ['Rainwater', 'Two khurras with gratings and 110 mm uPVC downpipes on the west side; the terrace is laid to fall to them'], ['Water', '1000 litre triple-layer tank, white, on the roof slab over the toilets; supply line from the society connection'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', '115 mm brick wall 1.65 m above road with 230 mm piers at 3 m, on a brick retaining wall from natural ground; plastered and Snowcem painted both faces, with coping'], ['Gate', 'MS gate about 2.7 × 1.8 m with pillars, primer and two coats of enamel'], ['Nameplate', 'Corten steel plate 450 × 450 mm on the road face beside the gate, SURI and A7/11 laser-cut through, 30 mm off the wall with a warm LED panel behind (proposed; not in the tender BOQ)'], ['Driveway', '80 mm interlocking pavers (M35) on 50 mm sand over 150 mm GSB, precast kerb edging, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
 };
 const info = document.getElementById('info'), infoBody = document.getElementById('infoBody');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1044,7 +1047,7 @@ function showInfo(k) {
 document.getElementById('infoX').onclick = () => { info.classList.remove('open'); infoDismissed = true; };
 
 // ---------------------------------------------------------------- labels
-const LBL = [['Living / dining', 108377, -30942], ['Verandah', 108377, -34500], ['Bedroom 1', 107727, -27242], ['Bedroom 2', 112677, -24917], ['Kitchen', 112377, -28400], ['Toilet', 108377, -24267], ['Toilet', 110177, -24267],
+const LBL = [['Living / dining', 108377, -30942], ['Front porch', 108377, -34100], ['Bedroom 1', 107727, -27242], ['Bedroom 2', 112677, -24917], ['Kitchen', 112377, -28400], ['Toilet', 108377, -24267], ['Toilet', 110177, -24267],
   ['Store', 106577, -24267], ['Lobby', 110427, -27357], ['Porch', 112792, -31357], ['Driveway', 113713, -39000, 1], ['Front lawn', 106675, -39057, 2], ['Rear vegetable garden', 106461, -18951, 2],
   ['Lap pool deck · future', 103322, -28017, 2], ['Service shed · future', 114232, -17383, 2], ['Road', 107000, -49000, 1]];
 const labelBox = document.getElementById('labels');
