@@ -150,7 +150,7 @@ body.walk.touch #info{left:auto;right:14px;width:min(300px,calc(100vw - 170px))}
     <li>Double-click (or double-tap) any floor to walk straight there. Click the small site plan to jump to a spot.</li>
     <li><b>Layers</b> lifts the roof, hides furniture and landscape, and moves the sun through the day.</li>
   </ul>
-  <p style="margin:10px 0 0;font-size:13px;color:var(--mute)">Model built from drawings 01/02; R3 answers the client's comments of December 2026: exposed brick, flat RCC roof with exposed concrete ceilings, larger black steel grid doors and windows, a front porch with a concrete bench, a skylight and display niches in the living room. Room details otherwise follow the tender BOQ R2. Furniture and landscape are indicative.</p>
+  <p style="margin:10px 0 0;font-size:13px;color:var(--mute)">Model built from drawings 01/02; R3 answers the client's comments of December 2026: exposed brick, flat RCC roof with exposed concrete ceilings, larger black uPVC grid doors and windows, a front porch with a concrete bench, a skylight and display niches in the living room. Room details otherwise follow the tender BOQ R2. Furniture and landscape are indicative.</p>
 </div>
 <div id="load">Loading the 3D model…</div>
 
@@ -383,7 +383,8 @@ const M = {
   roof: psurf('concrete_floor_02', 2, '#bcb5a9'),
   concrete: std({ color: '#b9b5ad', roughness: .9 }),
   alu: std({ color: '#36393c', metalness: .55, roughness: .42 }),
-  gi: std({ color: '#1f2224', metalness: .45, roughness: .45 }),   // pressed GI steel, black
+  gi: std({ color: '#1f2224', metalness: .45, roughness: .45 }),   // black steel (skylight frame)
+  upvcBlk: std({ color: '#222426', roughness: .4 }),                 // black uPVC (foiled) profiles
   pergola: std({ color: '#232628', metalness: .5, roughness: .5 }),
   glass: fresnelGlass(std({ color: '#9fb9c0', transparent: true, opacity: .16, roughness: .02, metalness: .1, envMapIntensity: 2.2, depthWrite: false, side: THREE.DoubleSide })),
   frosted: std({ color: '#e8eef0', transparent: true, opacity: .94, roughness: .6 }),
@@ -593,39 +594,40 @@ const OPEN = [
   { id: 'D5', k: 'door', o: 'h', a: 108412, b: 109162, t: [-25757, -25527], h: 'b', d: 1, mat: 'leafWet' },
   { id: 'D4', k: 'door', o: 'h', a: 105792, b: 106542, t: [-25757, -25527], h: 'a', d: 1 },
 ];
-// Pressed GI steel sections, black (the contractor's frame system, as R2), drawn as a grid after the client's references:
-// tall openings carry a fixed top-light above door-head height; french doors are a side-hung pair opening out between fixed
-// side lights with glazing bars at thirds; floor-to-ceiling windows are divided into panes about 650 mm wide with a bar at
-// 900 mm; the toilet ones are frosted to 2.1 m; the kitchen slit is a fixed strip.
+// Black uPVC casement system (70 mm steel-reinforced multi-chamber profiles, black foil both faces, EPDM gaskets, multipoint
+// locks), drawn as a grid after the client's references: tall openings carry a fixed top-light above door-head height;
+// french doors are a side-hung pair opening out between fixed side lights with Georgian bars at thirds; floor-to-ceiling
+// windows are divided into panes about 650 mm wide with a bar at 900 mm; the toilet ones are frosted to 2.1 m; the kitchen
+// slits are fixed. uPVC sections are broader than steel ones and are sized accordingly.
 function aluOpening(o, R, a, b, t0, t1, mid, lo) {
-  const S = M.gi, fw = 50, q0 = mid - 35, q1 = mid + 35, top = o.top || HEAD, tall = top > HEAD + .1;
-  const bar = (p0, p1, h) => box(...R(p0, p1, mid - 12, mid + 12), h - .0125, h + .0125, S);
-  const vbar = (p, h0, h1) => box(...R(p - 12, p + 12, mid - 12, mid + 12), h0, h1, S);
-  const mull = (p, h0, h1) => box(...R(p - 20, p + 20, q0, q1), h0, h1, S);
+  const S = M.upvcBlk, fw = 62, q0 = mid - 35, q1 = mid + 35, top = o.top || HEAD, tall = top > HEAD + .1;
+  const bar = (p0, p1, h) => box(...R(p0, p1, mid - 12, mid + 12), h - .014, h + .014, S);
+  const vbar = (p, h0, h1) => box(...R(p - 14, p + 14, mid - 12, mid + 12), h0, h1, S);
+  const mull = (p, h0, h1) => box(...R(p - 33, p + 33, q0, q1), h0, h1, S);
   const pane = (p0, p1, h0, h1, m = M.glass) => box(...R(p0, p1, mid - 3, mid + 3), h0, h1, m, { cast: false });
   box(...R(a, a + fw, q0, q1), lo, top, S); box(...R(b - fw, b, q0, q1), lo, top, S);            // outer frame
-  box(...R(a, b, q0, q1), top - .05, top, S); box(...R(a, b, q0, q1), lo, lo + .04, S);
+  box(...R(a, b, q0, q1), top - .065, top, S); box(...R(a, b, q0, q1), lo, lo + .05, S);
   colOnly(...R(a, b, q0, q1), lo, top, G.base);
-  const bot = lo + .04, n = Math.max(2, Math.round((b - a) / 650)), divs = Array.from({ length: n - 1 }, (_, i) => a + (b - a) * (i + 1) / n);
-  if (o.k === 'slit') { pane(a + fw, b - fw, bot, top - .05); if (b - a > 900) for (const p of divs) vbar(p, bot, top - .05); else bar(a + fw, b - fw, (bot + top) / 2); return; }
-  let hi = top - .05;
+  const bot = lo + .05, n = Math.max(2, Math.round((b - a) / 650)), divs = Array.from({ length: n - 1 }, (_, i) => a + (b - a) * (i + 1) / n);
+  if (o.k === 'slit') { pane(a + fw, b - fw, bot, top - .065); if (b - a > 900) for (const p of divs) vbar(p, bot, top - .065); else bar(a + fw, b - fw, (bot + top) / 2); return; }
+  let hi = top - .065;
   if (tall) {                                                                                     // top-light above door-head height
-    box(...R(a, b, q0, q1), HEAD - .025, HEAD + .025, S); pane(a + fw, b - fw, HEAD + .025, top - .05);
-    for (const p of divs) vbar(p, HEAD + .025, top - .05); hi = HEAD - .025;
+    box(...R(a, b, q0, q1), HEAD - .035, HEAD + .035, S); pane(a + fw, b - fw, HEAD + .035, top - .065);
+    for (const p of divs) vbar(p, HEAD + .035, top - .065); hi = HEAD - .035;
   }
   const thirds = [bot + (hi - bot) / 3, bot + 2 * (hi - bot) / 3];
   if (o.k === 'fd') {
     const W = b - a, pair = W > 2500 ? 1600 : W - 600, side = (W - pair) / 2, pL = a + side, pR = b - side;
-    for (const [s0, s1] of [[a + fw, pL - 20], [pR + 20, b - fw]]) { pane(s0, s1, bot, hi); for (const h of thirds) bar(s0, s1, h);
+    for (const [s0, s1] of [[a + fw, pL - 33], [pR + 33, b - fw]]) { pane(s0, s1, bot, hi); for (const h of thirds) bar(s0, s1, h);
       const ns = Math.round((s1 - s0) / 650); for (let i = 1; i < ns; i++) vbar(s0 + (s1 - s0) * i / ns, bot, hi); }
     mull(pL, lo, hi); mull(pR, lo, hi);
     const lw = pair / 2 - 25;                                                                     // leaves open out 90°
-    for (const [h0, h1] of [[pL + 20, pL + 65], [pR - 65, pR - 20]]) {
+    for (const [h0, h1] of [[pL + 33, pL + 78], [pR - 78, pR - 33]]) {
       const qa = o.out > 0 ? t1 : t0 - lw, qb = o.out > 0 ? t1 + lw : t0, l0 = lo + .01, l1 = hi - .01; // leaves open outwards
-      box(...R(h0, h1, qa, qa + 45), l0, l1, S); box(...R(h0, h1, qb - 45, qb), l0, l1, S);
-      box(...R(h0, h1, qa, qb), l0, l0 + .1, S); box(...R(h0, h1, qa, qb), l1 - .05, l1, S);
-      box(...R(h0 + 19, h1 - 19, qa + 45, qb - 45), l0 + .1, l1 - .05, M.glass, { cast: false });
-      for (const h of thirds) box(...R(h0 + 8, h1 - 8, qa + 45, qb - 45), h - .0125, h + .0125, S);
+      box(...R(h0, h1, qa, qa + 68), l0, l1, S); box(...R(h0, h1, qb - 68, qb), l0, l1, S);
+      box(...R(h0, h1, qa, qb), l0, l0 + .12, S); box(...R(h0, h1, qa, qb), l1 - .07, l1, S);
+      box(...R(h0 + 19, h1 - 19, qa + 68, qb - 68), l0 + .12, l1 - .07, M.glass, { cast: false });
+      for (const h of thirds) box(...R(h0 + 8, h1 - 8, qa + 68, qb - 68), h - .014, h + .014, S);
       box(...R(h0 - 25, h1 + 25, qa + 60, qa + 75), lo + 1.0, lo + 1.15, M.steel);
     }
   } else if (o.k === 'ftc') {
@@ -1033,9 +1035,9 @@ sunIn.addEventListener('input', () => setSun(+sunIn.value));
 // ---------------------------------------------------------------- room information (from the specification)
 const FIN = ['Walls', 'Outside walls: fair-faced exposed brick inside as well, raked joints, clear sealer. Partitions: plastered and finished in a lightly distressed lime-wash (warm grey-sage)'], CL = ['Ceiling', '150 mm RCC slab, 3.05 m clear, left as exposed concrete: smooth plywood shuttering, rubbed down and sealed'], VT = ['Floor', '600 × 600 mm double-charge vitrified tiles (basic Rs 45 per sq ft) with 100 mm tile skirting'];
 const EL = ['Electrical', 'Concealed FR-LSH copper wiring with modular switches: light, fan and 6A socket points, LED fittings (basic Rs 600 each), BEE 5-star ceiling fan'];
-const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', '300 × 300 mm non-skid ceramic tiles (basic Rs 35 per sq ft) laid to fall to the floor trap, over polymer cementitious waterproofing with a 48-hour pond test'], ['Walls', '300 × 600 mm glazed ceramic tiles to 2.13 m (7 ft) with epoxy grout; emulsion above'], ['Sanitary', 'Two-piece floor-mounted WC with dual-flush cistern and soft-close seat; 50–55 cm basin on a half pedestal (Hindware / Cera / Parryware)'], ['CP fittings', 'Single-lever basin mixer, exposed wall mixer with 150 mm overhead shower, health faucet and angle valves (Jaquar Continental / Cera / Hindware); accessory set and 600 × 750 mm mirror'], ['Plumbing', 'Concealed CPVC hot and cold lines, uPVC SWR drainage, SS anti-cockroach floor trap'], ['Electrical', '16A point for a water heater (heater supplied by the owner), exhaust fan, light point'], ['Openings', 'Floor-to-ceiling window 0.90 × 2.80 m in black pressed GI steel, frosted toughened glass to 2.1 m and clear above, side-hung upper panes; blinds by the owner; exhaust fan through the wall; 35 mm BWP flush door with laminate both faces on a WPC frame, privacy lock']] };
-const OPEN_SPEC = 'black pressed GI steel window, grid of panes about 650 mm wide, side-hung casements, 5 mm toughened glass, pleated insect screen';
-const FD_SPEC = 'black pressed GI steel french door, 2.80 m tall: pair of side-hung leaves opening out, fixed side lights with glazing bars at thirds, fixed top-light above 2.40 m, 6 mm toughened glass, pleated insect screen';
+const TOI = { t: 'Toilet (two, identical)', s: '1.57 × 2.52 m', rows: [['Floor', '300 × 300 mm non-skid ceramic tiles (basic Rs 35 per sq ft) laid to fall to the floor trap, over polymer cementitious waterproofing with a 48-hour pond test'], ['Walls', '300 × 600 mm glazed ceramic tiles to 2.13 m (7 ft) with epoxy grout; emulsion above'], ['Sanitary', 'Two-piece floor-mounted WC with dual-flush cistern and soft-close seat; 50–55 cm basin on a half pedestal (Hindware / Cera / Parryware)'], ['CP fittings', 'Single-lever basin mixer, exposed wall mixer with 150 mm overhead shower, health faucet and angle valves (Jaquar Continental / Cera / Hindware); accessory set and 600 × 750 mm mirror'], ['Plumbing', 'Concealed CPVC hot and cold lines, uPVC SWR drainage, SS anti-cockroach floor trap'], ['Electrical', '16A point for a water heater (heater supplied by the owner), exhaust fan, light point'], ['Openings', 'Floor-to-ceiling window 0.90 × 2.80 m in black uPVC, frosted toughened glass to 2.1 m and clear above, side-hung upper panes; blinds by the owner; exhaust fan through the wall; 35 mm BWP flush door with laminate both faces on a WPC frame, privacy lock']] };
+const OPEN_SPEC = 'black uPVC casement window (VEKA / Fenesta / Lesso or equal, 70 mm steel-reinforced profile, black foil both faces, EPDM gaskets, multipoint locks), grid of panes about 650 mm wide with Georgian bars, side-hung casements, 5 mm toughened glass, pleated insect screen';
+const FD_SPEC = 'black uPVC casement french door (VEKA / Fenesta / Lesso or equal, 70 mm steel-reinforced door profile, black foil both faces, EPDM gaskets, multipoint lock), 2.80 m tall: pair of side-hung leaves opening out, fixed side lights with glazing bars at thirds, fixed top-light above 2.40 m, 6 mm toughened glass, pleated insect screen';
 const DOOR_SPEC = '30–32 mm BWR solid-core flush door, 1 mm laminate both faces, hardwood lipping, on a WPC frame; SS hinges and mortise lock';
 const STEPS = 'Exposed brick steps, three risers of 150 mm, brick-on-edge treads';
 const INFO = {
