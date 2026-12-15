@@ -21,7 +21,8 @@
 .stile .im img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .stile:hover .im img{transform:scale(1.03)}
 .stile .im.wip{display:grid;place-items:center;background:var(--parchment)}
-.stile .im.wip span{font:600 21px/1.19 var(--display);letter-spacing:.231px;color:var(--muted-48)}
+.stile .im.cost{flex-direction:column;gap:6px;display:flex;align-items:center;justify-content:center}.stile .im.cost .big{font:600 44px/1.05 var(--display);letter-spacing:-.5px;color:var(--ink)}.stile .im.cost .sm{font:400 14px/1.4 var(--text,inherit);color:var(--muted-48);letter-spacing:-.224px;text-align:center;padding:0 24px}
+.stile .im.wip > span:only-child{font:600 21px/1.19 var(--display);letter-spacing:.231px;color:var(--muted-48)}
 .stile .tx{padding:22px 24px 24px;display:flex;flex-direction:column;gap:4px}
 .stile .n{font-size:12px;letter-spacing:-.12px;color:var(--muted-48)}
 .stile .h{display:block;font:600 24px/1.17 var(--display);letter-spacing:.2px}
@@ -78,17 +79,21 @@ dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);bac
         <span class="im wip"><span>Work in progress</span></span>
         <span class="tx"><span class="n">02</span><span class="h">Specifications</span><span class="p">Finishes, fittings and materials.</span><span class="go">View specifications</span></span>
       </button>
-      <a class="stile wide" href="/suri-r3/" data-reveal>
+      <a class="stile" href="/suri-r3/" data-reveal>
         <span class="im"><img src="r3.jpg" width="900" height="600" alt="" loading="lazy"></span>
-        <span class="tx"><span class="n">03 · Latest</span><span class="h">3D Model R3</span><span class="p">Revised to your comments: exposed brick, a verandah with a pergola and concrete bench, larger steel windows, a skylight and display niches.</span><span class="go">Open 3D model</span></span>
+        <span class="tx"><span class="n">03 · Latest</span><span class="h">3D Model R3</span><span class="p">Revised to your comments: exposed brick, front and rear porches with steps, a concrete bench, larger steel windows, a skylight and display niches.</span><span class="go">Open 3D model</span></span>
+      </a>
+      <a class="stile" href="/suri/r3-cost/" data-reveal>
+        <span class="im wip cost"><span class="big">₹61.95 L</span><span class="sm">R3, excluding GST · +₹16.45 L on the work order</span></span>
+        <span class="tx"><span class="n">04</span><span class="h">R3 cost implication</span><span class="p">Every change from R2 with its additional cost, and the revised total for the scheme.</span><span class="go">View costs</span></span>
       </a>
       <a class="stile" href="/suri-r1/" data-reveal>
         <span class="im"><img src="r1.jpg" width="900" height="600" alt="" loading="lazy"></span>
-        <span class="tx"><span class="n">04</span><span class="h">3D Model R1</span><span class="p">Flat RCC roof. Orbit around the house or walk through it.</span><span class="go">Open 3D model</span></span>
+        <span class="tx"><span class="n">05</span><span class="h">3D Model R1</span><span class="p">Flat RCC roof. Orbit around the house or walk through it.</span><span class="go">Open 3D model</span></span>
       </a>
       <a class="stile" href="/suri-r2/" data-reveal>
         <span class="im"><img src="r2.jpg" width="900" height="600" alt="" loading="lazy"></span>
-        <span class="tx"><span class="n">05</span><span class="h">3D Model R2</span><span class="p">Insulated sheet roof. Orbit around the house or walk through it.</span><span class="go">Open 3D model</span></span>
+        <span class="tx"><span class="n">06</span><span class="h">3D Model R2</span><span class="p">Insulated sheet roof. Orbit around the house or walk through it.</span><span class="go">Open 3D model</span></span>
       </a>
     </div>
   </div>
