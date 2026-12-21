@@ -698,10 +698,10 @@ wet(ROOMS.t2, M.wallT, { N: [[109937, 110837, 0]], E: [[-25527, -24777, 0]] });
 
 // ---------------------------------------------------------------- roof: insulated sheet behind the parapet (R4, as R2)
 // Main roof as in R2: insulated sheet on MS Z purlins, twin pitch at 1:10 with the ridge on the centre line, box gutters
-// behind the side parapets. Ring beam top at CEIL (+3.50); sheet underside +3.65 at the gutters and +4.06 at the ridge;
+// inside the side parapets. Ring beam top at CEIL (+3.50); sheet underside +3.65 at the gutters and +4.05 at the ridge;
 // the parapet top at +4.20 keeps the sheet out of sight from the ground. The R3 thin RCC canopies (side canopy, front porch,
 // rear porch) stay, faced in brick-on-edge. The living-room skylight sits in the sheet on a steel upstand.
-const RIDGE = 109977, EAVE_W = 105900, EAVE_E = 114054, SPT = .05, PAR = FFL + 3.75, TER = SLAB + .10;
+const RIDGE = 109977, EAVE_W = 106000, EAVE_E = 113954, SPT = .05, PAR = FFL + 3.75, TER = SLAB + .10;
 const under = x => 3.65 + (x < RIDGE ? x - EAVE_W : EAVE_E - x) / 10000;
 const sheetM = [M.sheet, M.sheet, M.sheet, M.panelUnder, M.sheet, M.sheet];
 const SKY = [106650, 109750, -29857, -29057], SK = 150;                               // skylight glass, and its upstand width
@@ -710,7 +710,7 @@ sheet(EAVE_W, RIDGE, -33042, SKY[2] - SK); sheet(EAVE_W, RIDGE, SKY[3] + SK, -22
 sheet(EAVE_W, SKY[0] - SK, SKY[2] - SK, SKY[3] + SK); sheet(SKY[1] + SK, RIDGE, SKY[2] - SK, SKY[3] + SK);
 sheet(RIDGE, EAVE_E, -33042, -22892);
 box(RIDGE - 160, RIDGE + 160, -33042, -22892, under(RIDGE) + SPT - .01, under(RIDGE) + SPT + .03, M.sheet, { g: G.roof }); // ridge cap
-for (const x of [106050, 107250, 108450, 109650, 110300, 111500, 112700, 113900]) {               // Z purlins at about 1.2 m
+for (const x of [106200, 107250, 108450, 109650, 110300, 111500, 112700, 113750]) {               // Z purlins at about 1.2 m
   const cut = x > SKY[0] - SK && x < SKY[1] + SK;                                                  // trimmed round the skylight
   for (const [y1, y2] of cut ? [[-32927, SKY[2] - SK - 60], [SKY[3] + SK + 60, -23007]] : [[-32927, -23007]]) box(x - 30, x + 30, y1, y2, under(x) - .15, under(x), M.purlin, { g: G.roof });
 }
@@ -723,9 +723,11 @@ for (const [x1, x2] of [[109892, RIDGE], [RIDGE, 110962]]) // MS rafter over the
     hexa(...r, x => under(x) - .02, x => under(x) + SPT + up, M.gi, { g: G.roof });
   hexa(x0 - 30, x1 + 30, y0 - 30, y1 + 30, x => under(x) + SPT + up + .005, x => under(x) + SPT + up + .017, M.glass, { g: G.roof, cast: false });
   for (let x = x0 + 775; x < x1 - 10; x += 775) box(x - 20, x + 20, y0, y1, under(x) + SPT + up, under(x) + SPT + up + .05, M.gi, { g: G.roof, cast: false }); }
-for (const [x1, x2] of [[105677, 105977], [113977, 114277]]) { // box gutters, falling to outlets at the rear
-  box(x1, x2, -33042, -22892, CEIL, CEIL + .02, M.gutter, { g: G.roof });
-  const lip = x1 < RIDGE ? [x2 - 20, x2] : [x1, x1 + 20]; box(...lip, -33042, -22892, CEIL, CEIL + .16, M.gutter, { g: G.roof });
+for (const [x1, x2] of [[105792, 106092], [113862, 114162]]) { // box gutters inside the full 230 side parapets, on brackets off the inner face, falling to outlets at the rear
+  box(x1, x2, -33042, -22892, CEIL - .04, CEIL - .02, M.gutter, { g: G.roof });                        // base 160 below the lip
+  const lip = x1 < RIDGE ? [x2 - 20, x2] : [x1, x1 + 20], back = x1 < RIDGE ? [x1, x1 + 20] : [x2 - 20, x2];
+  box(...lip, -33042, -22892, CEIL - .04, CEIL + .12, M.gutter, { g: G.roof });                         // front lip, below the sheet edge
+  box(...back, -33042, -22892, CEIL - .04, CEIL + .30, M.gutter, { g: G.roof });                        // back turned up the parapet face, flashed
 }
 // cross walls and gables built up to the underside of the sheet
 const upperWall = (x1, x2, y1, y2) => { if (x1 < RIDGE && x2 > RIDGE) { hexa(x1, RIDGE, y1, y2, () => CEIL, x => under(x), wallFace, { g: G.roof }); hexa(RIDGE, x2, y1, y2, () => CEIL, x => under(x), wallFace, { g: G.roof }); }
@@ -736,12 +738,12 @@ for (const [x1, x2, y1, y2] of [[107362, 107592, -25527, -23007], [109162, 10939
 // entrance porch: beams along its open front and side, faced in two brick-on-edge courses (as R3)
 { const PB = bockTex(CEIL - .25, 2), pm = [PB, PB, M.ceiling, M.ceiling, PB, PB];
   box(111192, 114392, -33157, -32927, CEIL - .25, CEIL, pm, { g: G.roof }); box(114162, 114392, -32927, -29557, CEIL - .25, CEIL, pm, { g: G.roof }); }
-// parapets in exposed brick with a precast coping: full 230 over the front and rear walls, outer 115 on the sides (gutter inside)
+// parapets in exposed brick with a precast coping: the full 230 wall carried straight up to +4.20 on all four sides; gutters inside
 box(105562, 114392, -23007, -22777, CEIL, PAR, wallFace, { g: G.roof });
 box(105562, 114392, -33157, -32927, CEIL, PAR, wallFace, { g: G.roof });
-box(105562, 105677, -32927, -23007, CEIL, PAR, M.brick, { g: G.roof });
-box(114277, 114392, -32927, -23007, CEIL, PAR, M.brick, { g: G.roof });
-for (const c of [[105542, 114412, -23027, -22757], [105542, 114412, -33177, -32907], [105542, 105697, -32907, -23027], [114257, 114412, -32907, -23027]]) box(...c, PAR, PAR + .05, M.coping, { g: G.roof, bev: .008 });
+box(105562, 105792, -32927, -23007, CEIL, PAR, wallFace, { g: G.roof });
+box(114162, 114392, -32927, -23007, CEIL, PAR, wallFace, { g: G.roof });
+for (const c of [[105542, 114412, -23027, -22757], [105542, 114412, -33177, -32907], [105542, 105812, -32907, -23027], [114142, 114412, -32907, -23027]]) box(...c, PAR, PAR + .05, M.coping, { g: G.roof, bev: .008 });
 // brick-on-edge band at ring-beam level on the outer faces, two courses, 20 mm proud (as R3)
 const EDGE = bockTex(CEIL, 2), edgeM = [EDGE, EDGE, M.roof, M.ceiling, EDGE, EDGE];
 for (const r of [[105562, 114392, -22777, -22777], [105562, 114392, -33157, -33157], [114392, 114392, -33157, -22777], [105562, 105562, -33157, -22777]])
@@ -757,7 +759,7 @@ for (const [x, y, ox, oy] of [[105497, -33222, -1, 0], [105497, -25337, -1, 0]])
   cyl(x, y, .055, 0, SLAB + .02, M.pipe, G.roof, 14);
   box(x - 70 + ox * 30, x + 70 + ox * 30, y - 70 + oy * 30, y + 70 + oy * 30, SLAB - .02, SLAB + .1, M.pipe, { g: G.roof });
 }
-for (const x of [105830, 114130]) { cyl(x, -22712, .055, 0, CEIL + .05, M.pipe, G.roof, 14); box(x - 60, x + 60, -22777, -22650, CEIL, CEIL + .1, M.pipe, { g: G.roof }); }
+for (const x of [105942, 114012]) { cyl(x, -22712, .055, 0, CEIL + .05, M.pipe, G.roof, 14); box(x - 60, x + 60, -22777, -22650, CEIL, CEIL + .1, M.pipe, { g: G.roof }); }
 
 // ---------------------------------------------------------------- display niches (client comment: built-in shelves to display)
 // a 150 mm build-out on the living-room side of the bedroom wall, under the skylight: four bays of open niches with brick backs
@@ -823,7 +825,7 @@ for (const x of [105830, 114130]) { cyl(x, -22712, .055, 0, CEIL + .05, M.pipe, 
 // 1.08 m steel plate stiffened by a triangle of ISMC 100s, which bears at three points: on the rear parapet (A), on the side
 // parapet (B) and on an ISMB 200 girder laid at 45° across the corner with its ends built into the two parapets (C). The tank's
 // centre is over the centroid of A-B-C, so each support carries a third of the load (about 370 kg each when full).
-{ const K = [114334, -22892], e = 482;                        // K: where the two parapet centre lines meet; e: tank offset along each
+{ const K = [114277, -22892], e = 482;                        // K: where the two parapet centre lines meet; e: tank offset along each
   const P = [K[0] - e, K[1] - e], A = [P[0], K[1]], B = [K[0], P[1]], C = [K[0] - 2 * e, K[1] - 2 * e];   // centroid of A, B, C = P
   const top = PAR + .05;                                       // coping top = girder top = bearing level
   const member = (p, q, h0, h1, w, m) => { const dx = X(q[0]) - X(p[0]), dz = Z(q[1]) - Z(p[1]), len = Math.hypot(dx, dz);
@@ -838,7 +840,7 @@ for (const x of [105830, 114130]) { cyl(x, -22712, .055, 0, CEIL + .05, M.pipe, 
   for (const [p, q] of [[A, B], [B, C], [C, A]]) member(p, q, top + .012, top + .112, .05, M.gate);
   cyl(P[0], P[1], .54, top + .112, top + .122, M.gate, G.roof, 40);                                     // 1.08 m chequered plate
   cyl(P[0], P[1], .54, top + .122, top + 1.322, M.tank, G.roof, 32); cyl(P[0], P[1], .2, top + 1.322, top + 1.4, M.tank, G.roof, 24);
-  cyl(114130, -23150, .02, CEIL, top + .2, M.pipe, G.roof, 8); }                                          // outlet down into the house
+  cyl(113750, -23150, .02, CEIL, top + .2, M.pipe, G.roof, 8); }                                          // outlet down into the house
 
 // ---------------------------------------------------------------- kitchen counter (in scope), sink
 const KC = FFL + .85;
@@ -1116,7 +1118,7 @@ const INFO = {
   t1: TOI, t2: TOI,
   store: { t: 'Store', s: '1.57 × 2.52 m', rows: [VT, FIN, CL, ['Door', 'D4 0.75 × 2.40 m, off bedroom 1; ' + DOOR_SPEC]] },
   porch: { t: 'Entrance porch', s: '3.20 × 3.60 m', rows: [['Floor', '600 × 600 mm matt anti-skid outdoor vitrified tiles'], ['Ceiling', 'Underside of the insulated roof sheet; beams along the open sides faced in brick-on-edge; brick pier at the corner'], ['Steps', STEPS], ['Entrance', 'D1 1.00 × 2.40 m main door, 35 mm BWP flush door on a hardwood frame']] },
-  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · front porch 9.3 m² · insulated sheet roof', rows: [['Structure', 'RCC frame in M20: isolated footings, tie and plinth beams, columns and roof beams; Fe500D TMT bars; as per the structural design'], ['Walls', '230 mm brick in CM 1:6, fair-faced exposed brick outside with raked joints and a clear water-repellent sealer; brick-on-edge band at ring-beam level. Inside, exposed brick only in the living room; elsewhere plastered and lime-washed'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', 'Insulated (PUF) roofing sheet on MS Z purlins over the house and entrance porch, as in the work order: twin pitch at about 1:10 with the ridge on the centre line, hidden behind a 700 mm exposed brick parapet with precast coping, so it is not seen from the ground; thin RCC canopies faced in brick-on-edge over the side doors, the front porch and the rear porch; glazed skylight in the sheet over the living room'], ['Front porch', '1.8 m deep along the living room, in the same language as the side canopy: thin RCC slab on two brick side walls, Kota stone deck at floor level and brick steps within the walls; no bench. A planter is built into the east end, flush with the deck: brick-lined, 385 mm wide inside and 1.4 m long against the east side wall, with soil, drainage holes and galvanised training wires for a creeper'], ['Rear porch', '0.9 m deep over bedroom 2 and the two toilet windows: thin RCC slab faced in brick-on-edge on two brick side walls, brick landing and two steps within; the east wall carries on as the exposed brick screen wall to the service shed'], ['Lintels and edges', 'Lintels over the outside openings, the porch beams and the canopy edges faced in two courses of brick-on-edge; a two-course brick-on-edge band at roof level'], ['Rainwater', 'Main roof: box gutters behind the side parapets, outlets through the rear parapet, two 110 mm uPVC downpipes on the rear wall. Canopies: two khurras with gratings and downpipes on the west side'], ['Water', '1000 litre triple-layer tank, white, in the rear right-hand corner of the roof on a 1.08 m steel plate and ISMC 100 frame bearing at three points, on the rear parapet, the side parapet and an ISMB 200 girder laid at 45° across the corner with its ends built into both parapets; the tank is centred so each takes a third of the load (a sheet roof cannot carry it); supply line from the society connection'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', '115 mm brick wall 1.65 m above road with 230 mm piers at 3 m, on a brick retaining wall from natural ground; plastered and Snowcem painted both faces, with coping'], ['Gate', 'MS gate about 2.7 × 1.8 m with pillars, primer and two coats of enamel'], ['Nameplate', 'Corten steel plate 450 × 450 mm on the road face beside the gate, SURI and A7/11 laser-cut through, 30 mm off the wall with a warm LED panel behind (proposed; not in the tender BOQ)'], ['Driveway', '80 mm interlocking pavers (M35) on 50 mm sand over 150 mm GSB, precast kerb edging, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
+  site: { t: 'Exterior and site', s: 'Covered area 91.7 m² · front porch 9.3 m² · insulated sheet roof', rows: [['Structure', 'RCC frame in M20: isolated footings, tie and plinth beams, columns and roof beams; Fe500D TMT bars; as per the structural design'], ['Walls', '230 mm brick in CM 1:6, fair-faced exposed brick outside with raked joints and a clear water-repellent sealer; brick-on-edge band at ring-beam level. Inside, exposed brick only in the living room; elsewhere plastered and lime-washed'], ['Levels', 'Plot filled about 1.65 m to road level; floor 450 mm above road; clear height 3.05 m at the sides rising to about 3.6 m at the ridge'], ['Roof', 'Insulated (PUF) roofing sheet on MS Z purlins over the house and entrance porch, as in the work order: twin pitch at about 1:10 with the ridge on the centre line, hidden behind a 700 mm exposed brick parapet with precast coping, so it is not seen from the ground; thin RCC canopies faced in brick-on-edge over the side doors, the front porch and the rear porch; glazed skylight in the sheet over the living room'], ['Front porch', '1.8 m deep along the living room, in the same language as the side canopy: thin RCC slab on two brick side walls, Kota stone deck at floor level and brick steps within the walls; no bench. A planter is built into the east end, flush with the deck: brick-lined, 385 mm wide inside and 1.4 m long against the east side wall, with soil, drainage holes and galvanised training wires for a creeper'], ['Rear porch', '0.9 m deep over bedroom 2 and the two toilet windows: thin RCC slab faced in brick-on-edge on two brick side walls, brick landing and two steps within; the east wall carries on as the exposed brick screen wall to the service shed'], ['Lintels and edges', 'Lintels over the outside openings, the porch beams and the canopy edges faced in two courses of brick-on-edge; a two-course brick-on-edge band at roof level'], ['Rainwater', 'Main roof: box gutters inside the side parapets, which are the full 230 mm wall carried up to the coping; outlets through the rear parapet, two 110 mm uPVC downpipes on the rear wall. Canopies: two khurras with gratings and downpipes on the west side'], ['Water', '1000 litre triple-layer tank, white, in the rear right-hand corner of the roof on a 1.08 m steel plate and ISMC 100 frame bearing at three points, on the rear parapet, the side parapet and an ISMB 200 girder laid at 45° across the corner with its ends built into both parapets; the tank is centred so each takes a third of the load (a sheet roof cannot carry it); supply line from the society connection'], ['Services', 'External connections to electricity, sewer and water supply by the contractor; only the official connection charges are paid by the client'], ['Boundary', '115 mm brick wall 1.65 m above road with 230 mm piers at 3 m, on a brick retaining wall from natural ground; plastered and Snowcem painted both faces, with coping'], ['Gate', 'MS gate about 2.7 × 1.8 m with pillars, primer and two coats of enamel'], ['Nameplate', 'Corten steel plate 450 × 450 mm on the road face beside the gate, SURI and A7/11 laser-cut through, 30 mm off the wall with a warm LED panel behind (proposed; not in the tender BOQ)'], ['Driveway', '80 mm interlocking pavers (M35) on 50 mm sand over 150 mm GSB, precast kerb edging, about 60 m²'], ['Not in scope', 'Lap pool and deck, service shed, landscaping, lawn and vegetable garden (shown for context)']] },
 };
 const info = document.getElementById('info'), infoBody = document.getElementById('infoBody');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
